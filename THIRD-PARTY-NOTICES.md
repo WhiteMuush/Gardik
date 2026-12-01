@@ -9,7 +9,7 @@ Generated from `package-lock.json`; do not edit by hand. Regenerate with
 `npm run licenses:write`. Build-time-only dependencies are excluded: they
 are not part of anything that ships.
 
-Runtime packages: 536.
+Runtime packages: 539.
 
 ## Obligations worth knowing
 
@@ -23,7 +23,7 @@ Runtime packages: 536.
 
 ## Packages by license
 
-### MIT (389)
+### MIT (392)
 
 - @authenio/xml-encryption@6.0.2
 - @babel/helper-string-parser@7.29.7
@@ -34,15 +34,16 @@ Runtime packages: 536.
 - @base-ui/react@1.9.0
 - @base-ui/utils@0.5.0
 - @bcoe/v8-coverage@1.0.2
-- @better-auth/core@1.7.14
-- @better-auth/drizzle-adapter@1.7.14
-- @better-auth/kysely-adapter@1.7.14
-- @better-auth/memory-adapter@1.7.14
-- @better-auth/mongo-adapter@1.7.14
-- @better-auth/passkey@1.7.14
-- @better-auth/prisma-adapter@1.7.14
-- @better-auth/sso@1.7.14
-- @better-auth/telemetry@1.7.14
+- @better-auth/core@1.7.27
+- @better-auth/core@1.7.29
+- @better-auth/drizzle-adapter@1.7.27
+- @better-auth/kysely-adapter@1.7.27
+- @better-auth/memory-adapter@1.7.27
+- @better-auth/mongo-adapter@1.7.27
+- @better-auth/passkey@1.7.27
+- @better-auth/prisma-adapter@1.7.27
+- @better-auth/sso@1.7.27
+- @better-auth/telemetry@1.7.27
 - @better-auth/utils@0.5.1
 - @better-fetch/fetch@1.3.3
 - @emnapi/runtime@1.11.3
@@ -97,7 +98,7 @@ Runtime packages: 536.
 - @noble/hashes@2.3.0
 - @noble/hashes@2.4.0
 - @nodable/entities@3.1.0
-- @oxc-project/types@0.155.0
+- @oxc-project/types@0.160.0
 - @peculiar/asn1-android@2.11.1
 - @peculiar/asn1-cms@2.11.1
 - @peculiar/asn1-csr@2.11.1
@@ -134,22 +135,23 @@ Runtime packages: 536.
 - @react-pdf/textkit@7.0.1
 - @react-pdf/types@2.14.0
 - @reduxjs/toolkit@2.12.0
-- @rolldown/binding-android-arm-eabi@1.2.15
-- @rolldown/binding-android-arm64@1.2.15
-- @rolldown/binding-darwin-arm64@1.2.15
-- @rolldown/binding-darwin-x64@1.2.15
-- @rolldown/binding-freebsd-x64@1.2.15
-- @rolldown/binding-linux-arm-gnueabihf@1.2.15
-- @rolldown/binding-linux-arm64-gnu@1.2.15
-- @rolldown/binding-linux-arm64-musl@1.2.15
-- @rolldown/binding-linux-ppc64-gnu@1.2.15
-- @rolldown/binding-linux-s390x-gnu@1.2.15
-- @rolldown/binding-linux-x64-gnu@1.2.15
-- @rolldown/binding-linux-x64-musl@1.2.15
-- @rolldown/binding-openharmony-arm64@1.2.15
-- @rolldown/binding-win32-arm64-msvc@1.2.15
-- @rolldown/binding-win32-x64-msvc@1.2.15
-- @rolldown/pluginutils@1.0.1
+- @rolldown/binding-android-arm-eabi@1.3.4
+- @rolldown/binding-android-arm64@1.3.4
+- @rolldown/binding-darwin-arm64@1.3.4
+- @rolldown/binding-darwin-x64@1.3.4
+- @rolldown/binding-freebsd-x64@1.3.4
+- @rolldown/binding-linux-arm-gnueabihf@1.3.4
+- @rolldown/binding-linux-arm64-gnu@1.3.4
+- @rolldown/binding-linux-arm64-musl@1.3.4
+- @rolldown/binding-linux-ppc64-gnu@1.3.4
+- @rolldown/binding-linux-s390x-gnu@1.3.4
+- @rolldown/binding-linux-x64-gnu@1.3.4
+- @rolldown/binding-linux-x64-musl@1.3.4
+- @rolldown/binding-openharmony-arm64@1.3.4
+- @rolldown/binding-wasm32-wasi@1.3.4
+- @rolldown/binding-win32-arm64-msvc@1.3.4
+- @rolldown/binding-win32-x64-msvc@1.3.4
+- @rolldown/pluginutils@1.1.1
 - @simplewebauthn/browser@13.3.0
 - @simplewebauthn/server@13.3.3
 - @standard-schema/spec@1.1.0
@@ -173,7 +175,7 @@ Runtime packages: 536.
 - @types/d3-scale@4.0.2
 - @types/d3-scale@4.0.9
 - @types/d3-shape@3.1.7
-- @types/d3-shape@3.1.8
+- @types/d3-shape@3.2.0
 - @types/d3-time-format@2.1.0
 - @types/d3-time@3.0.0
 - @types/d3-time@3.0.4
@@ -182,7 +184,7 @@ Runtime packages: 536.
 - @types/estree@1.0.9
 - @types/geojson@7946.0.16
 - @types/lodash@4.17.25
-- @types/node@26.6.5
+- @types/node@26.6.11
 - @types/pg@8.23.1
 - @types/react-dom@19.3.0
 - @types/react@19.3.0
@@ -195,11 +197,11 @@ Runtime packages: 536.
 - @visx/responsive@4.0.1-alpha.0
 - @visx/scale@4.0.1-alpha.0
 - @visx/shape@4.0.1-alpha.0
-- @vitest/coverage-v8@5.0.5
-- @vitest/istanbul-lib-coverage@1.0.2
-- @vitest/istanbul-lib-report@1.0.2
-- @vitest/mocker@5.0.5
-- @vitest/spy@5.0.5
+- @vitest/coverage-v8@5.1.2
+- @vitest/istanbul-lib-coverage@2.1.1
+- @vitest/istanbul-lib-report@2.1.1
+- @vitest/mocker@5.1.2
+- @vitest/spy@5.1.2
 - @xmldom/is-dom-node@1.0.1
 - @xmldom/xmldom@0.8.15
 - @xmldom/xmldom@0.9.12
@@ -209,15 +211,15 @@ Runtime packages: 536.
 - ansi-styles@4.3.0
 - anynum@1.0.1
 - assertion-error@2.0.1
-- ast-v8-to-istanbul@1.0.7
+- ast-v8-to-istanbul@1.0.8
 - aws-ssl-profiles@1.1.2
 - base64-js@0.0.8
 - base64-js@1.5.1
-- better-auth@1.7.14
-- better-call@1.4.4
+- better-auth@1.7.27
+- better-call@1.4.6
 - better-result@2.10.0
 - bidi-js@1.0.3
-- bowser@2.15.0
+- bowser@2.15.1
 - brotli@1.3.3
 - c12@3.3.4
 - camelcase@5.3.1
@@ -233,7 +235,7 @@ Runtime packages: 536.
 - color-string@2.1.4
 - confbox@0.2.4
 - confbox@0.3.1
-- cross-spawn@7.0.6
+- cross-spawn@7.1.2
 - csstype@3.2.3
 - decamelize@1.2.0
 - decimal.js-light@2.5.1
@@ -282,24 +284,25 @@ Runtime packages: 536.
 - jay-peg@1.1.1
 - jiti@1.21.7
 - jiti@2.7.0
-- jose@6.2.13
-- js-tokens@10.0.0
+- jose@6.2.19
+- js-tokens@10.0.2
 - js-tokens@4.0.0
 - json-schema-traverse@1.0.0
 - kysely@0.29.7
-- ldapts@9.2.0
+- ldapts@9.3.6
 - linebreak@1.1.0
 - locate-path@5.0.0
 - lodash@4.18.1
 - loose-envify@1.4.0
 - lru.min@1.1.5
-- magic-string@1.4.4
+- magic-string@1.4.5
 - magicast@0.5.5
 - media-engine@2.0.0
 - mysql2@3.24.3
 - named-placeholders@1.1.6
 - nanoid@3.3.18
 - nanostores@1.5.5
+- napi-windows-process-start-time@0.1.0
 - next@16.4.6
 - normalize-svg-path@1.1.0
 - object-assign@4.1.1
@@ -353,7 +356,7 @@ Runtime packages: 536.
 - react-resizable@4.0.2
 - react@19.3.1
 - readdirp@5.1.1
-- recharts@3.10.1
+- recharts@3.11.3
 - redux-thunk@3.1.0
 - redux@5.0.1
 - remeda@2.33.4
@@ -365,7 +368,7 @@ Runtime packages: 536.
 - restructure@3.0.2
 - ret@0.5.0
 - retry@0.12.0
-- rolldown@1.2.15
+- rolldown@1.3.4
 - rou3@0.9.2
 - safe-regex2@5.1.1
 - safer-buffer@2.1.2
@@ -382,10 +385,10 @@ Runtime packages: 536.
 - strip-ansi@6.0.1
 - strnum@2.5.1
 - styled-jsx@5.1.6
-- tailwind-merge@3.7.0
+- tailwind-merge@3.7.2
 - tiny-inflate@1.0.3
 - tiny-invariant@1.3.3
-- tinybench@6.2.2
+- tinybench@6.2.5
 - tinyexec@1.3.1
 - tinyglobby@0.2.17
 - tinyrainbow@3.2.0
@@ -399,8 +402,8 @@ Runtime packages: 536.
 - unicode-trie@2.0.0
 - use-sync-external-store@1.7.0
 - valibot@1.4.2
-- vite@8.3.5
-- vitest@5.0.5
+- vite@8.4.0
+- vitest@5.1.2
 - why-is-node-running@3.2.1
 - wrap-ansi@6.2.0
 - xml-crypto@6.4.0
@@ -417,21 +420,21 @@ Runtime packages: 536.
 
 ### Apache-2.0 (65)
 
-- @aws-sdk/client-identitystore@3.1157.0
-- @aws-sdk/core@3.978.6
-- @aws-sdk/credential-provider-env@3.972.77
-- @aws-sdk/credential-provider-http@3.972.79
-- @aws-sdk/credential-provider-ini@3.973.22
-- @aws-sdk/credential-provider-login@3.972.84
-- @aws-sdk/credential-provider-node@3.972.89
-- @aws-sdk/credential-provider-process@3.972.77
-- @aws-sdk/credential-provider-sso@3.973.21
-- @aws-sdk/credential-provider-web-identity@3.972.83
-- @aws-sdk/nested-clients@3.997.51
-- @aws-sdk/signature-v4-multi-region@3.996.49
-- @aws-sdk/token-providers@3.1157.0
-- @aws-sdk/types@3.975.0
-- @aws-sdk/xml-builder@3.972.41
+- @aws-sdk/client-identitystore@3.1182.0
+- @aws-sdk/core@3.981.2
+- @aws-sdk/credential-provider-env@3.972.86
+- @aws-sdk/credential-provider-http@3.972.89
+- @aws-sdk/credential-provider-ini@3.973.33
+- @aws-sdk/credential-provider-login@3.972.94
+- @aws-sdk/credential-provider-node@3.972.100
+- @aws-sdk/credential-provider-process@3.972.86
+- @aws-sdk/credential-provider-sso@3.973.30
+- @aws-sdk/credential-provider-web-identity@3.972.92
+- @aws-sdk/nested-clients@3.998.5
+- @aws-sdk/signature-v4-multi-region@3.996.52
+- @aws-sdk/token-providers@3.1177.0
+- @aws-sdk/types@3.975.1
+- @aws-sdk/xml-builder@3.972.43
 - @aws/lambda-invoke-store@0.3.0
 - @electric-sql/pglite-socket@0.1.3
 - @electric-sql/pglite-tools@0.3.3
@@ -448,7 +451,7 @@ Runtime packages: 536.
 - @img/sharp-linuxmusl-arm64@0.35.5
 - @img/sharp-linuxmusl-x64@0.35.5
 - @img/sharp-webcontainers-wasm32@0.35.5
-- @playwright/test@1.64.1
+- @playwright/test@1.65.1
 - @prisma/adapter-pg@7.10.1
 - @prisma/client-runtime-utils@7.10.1
 - @prisma/client@7.10.1
@@ -464,20 +467,20 @@ Runtime packages: 536.
 - @prisma/query-plan-executor@7.2.0
 - @prisma/streams-local@0.1.11
 - @prisma/studio-core@0.33.0
-- @smithy/core@3.37.0
+- @smithy/core@3.41.1
 - @smithy/credential-provider-imds@4.5.2
-- @smithy/fetch-http-handler@5.8.0
-- @smithy/node-http-handler@4.13.0
-- @smithy/signature-v4@5.7.4
-- @smithy/types@4.19.0
+- @smithy/fetch-http-handler@5.8.1
+- @smithy/node-http-handler@4.14.2
+- @smithy/signature-v4@5.7.5
+- @smithy/types@4.20.0
 - @swc/helpers@0.5.23
 - baseline-browser-mapping@2.11.20
 - class-variance-authority@0.7.1
 - detect-libc@2.1.2
 - expect-type@1.4.0
 - long@5.3.2
-- playwright-core@1.64.1
-- playwright@1.64.1
+- playwright-core@1.65.1
+- playwright@1.65.1
 - prisma@7.10.1
 - reflect-metadata@0.2.2
 - sharp@0.35.5
@@ -500,7 +503,7 @@ Runtime packages: 536.
 - d3-shape@3.2.0
 - d3-time-format@4.1.0
 - d3-time@3.1.0
-- d3-timer@3.0.1
+- d3-timer@3.0.2
 - delaunator@5.1.0
 - foreground-child@3.3.1
 - get-caller-file@2.0.5
@@ -510,7 +513,7 @@ Runtime packages: 536.
 - inherits@2.0.4
 - internmap@2.0.3
 - isexe@2.0.0
-- lucide-react@1.61.0
+- lucide-react@1.85.0
 - pg-int8@1.0.1
 - picocolors@1.1.1
 - require-main-filename@2.0.0
@@ -559,7 +562,7 @@ Runtime packages: 536.
 
 - asn1js@3.1.0
 - bcryptjs@3.0.3
-- d3-ease@3.0.1
+- d3-ease@3.0.2
 - deepmerge-ts@8.0.2
 - fast-uri@3.1.9
 - source-map-js@1.2.2
@@ -569,11 +572,6 @@ Runtime packages: 536.
 - @img/sharp-win32-arm64@0.35.5
 - @img/sharp-win32-ia32@0.35.5
 - @img/sharp-win32-x64@0.35.5
-
-### MIT AND ISC (2)
-
-- @visx/vendor@4.0.0-alpha.0
-- victory-vendor@37.3.6
 
 ### Unlicense (2)
 
@@ -589,9 +587,13 @@ Runtime packages: 536.
 
 - @img/sharp-wasm32@0.35.5
 
+### MIT AND ISC (1)
+
+- @visx/vendor@4.0.0-alpha.0
+
 ### CC-BY-4.0 (1)
 
-- caniuse-lite@1.0.30001810
+- caniuse-lite@1.0.30001829
 
 ### BSD-2-Clause (1)
 
@@ -600,3 +602,7 @@ Runtime packages: 536.
 ### EPL-2.0 (1)
 
 - elkjs@0.11.1
+
+### MIT AND ISC AND BSD-3-Clause (1)
+
+- victory-vendor@38.1.1
