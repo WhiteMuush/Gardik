@@ -2,8 +2,9 @@ name: Dependabot notices
 
 # Dependabot bumps versions but runs no script, so THIRD-PARTY-NOTICES.md goes
 # stale and the license gate fails every npm pull request it opens. This job
-# regenerates the file on the pull request branch. A push made with the
-# workflow token starts no workflow, so CI is dispatched on the new commit.
+# regenerates the file on the pull request branch. Workflows react to neither
+# that push nor the runs it dispatches, so the job starts CI and Security
+# itself, waits for them, and hands the merge to auto-merge.yml.
 on:
   pull_request:
     branches: [main]
@@ -14,15 +15,18 @@ jobs:
   notices:
     name: Regenerate license notices
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     if: >-
       github.actor == 'dependabot[bot]' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
     permissions:
       contents: write
-      actions: write # dispatch CI on the new commit
+      actions: write # dispatch and watch CI and Security on the new commit
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
     env:
+      GH_TOKEN: ${{ github.token }}
       BRANCH: ${{ github.head_ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,8 +39,7 @@ jobs:
 
       # The script reads package-lock.json only: no dependency is installed or run.
       - name: Regenerate and push
-        env:
-          GH_TOKEN: ${{ github.token }}
+        id: push
         run: |
           npm run licenses:write
           if git diff --quiet; then
@@ -47,4 +50,37 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "build(deps): regenerate license notices"
           git push origin "HEAD:$BRANCH"
-          gh workflow run ci.yml --ref "$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # A failure here fails this job, which is what calls the security agent.
+      - name: Run CI and Security on the new commit
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          for workflow in ci.yml security.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done
+          for workflow in ci.yml security.yml; do
+            id=""
+            for _ in $(seq 30); do
+              id=$(gh run list --workflow "$workflow" --branch "$BRANCH" --event workflow_dispatch \
+                --json databaseId,headSha --jq "[.[] | select(.headSha == \"$SHA\")][0].databaseId // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            [ -n "$id" ] || { echo "::error::no $workflow run started for $SHA"; exit 1; }
+            gh run watch "$id" --exit-status --interval 30 > /dev/null
+          done
+
+  merge:
+    needs: notices
+    if: needs.notices.outputs.pushed == 'true'
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    uses: ./.github/workflows/auto-merge.yml
+    with:
+      branch: ${{ github.head_ref }}

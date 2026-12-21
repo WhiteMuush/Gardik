@@ -7,7 +7,7 @@ name: Security agent
 # and every check passes.
 on:
   workflow_run:
-    workflows: [Security, Docker image, CI]
+    workflows: [Security, Docker image, CI, Dependabot notices]
     types: [completed]
 
 permissions: {}
@@ -24,8 +24,8 @@ jobs:
       ((github.event.workflow_run.name == 'Security' && github.event.workflow_run.event == 'schedule') ||
        (github.event.workflow_run.name == 'Docker image' &&
         contains(fromJSON('["schedule", "workflow_run"]'), github.event.workflow_run.event)) ||
-       (github.event.workflow_run.name == 'CI' &&
-        contains(fromJSON('["pull_request", "workflow_dispatch"]'), github.event.workflow_run.event) &&
+       (contains(fromJSON('["CI", "Dependabot notices"]'), github.event.workflow_run.name) &&
+        github.event.workflow_run.event == 'pull_request' &&
         !contains(github.event.workflow_run.head_commit.author.name, 'claude') &&
         (startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-patch-') ||
          startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-security-'))))
@@ -38,11 +38,12 @@ jobs:
       actions: read
       id-token: write # the Claude GitHub App token is exchanged through OIDC
     env:
-      ON_PULL_REQUEST: ${{ github.event.workflow_run.name == 'CI' }}
+      ON_PULL_REQUEST: ${{ github.event.workflow_run.event == 'pull_request' }}
+      FROM_CI: ${{ github.event.workflow_run.name == 'CI' }}
     steps:
       # The daily scan keeps failing until a fix merges, so one open fix is enough.
-      # On a pull request, a failure on a commit that is no longer the head is
-      # stale: dependabot-notices.yml or a rebase has already moved the branch.
+      # A CI failure on a commit that is no longer the head is stale:
+      # dependabot-notices.yml or a rebase has already moved the branch.
       - name: Skip if a fix is already open or the failure is stale
         id: guard
         env:
@@ -51,9 +52,13 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          if [ "$ON_PULL_REQUEST" = true ]; then
+          if [ "$FROM_CI" = true ]; then
             head=$(gh api "repos/$GH_REPO/branches/$BRANCH" --jq .commit.sha)
             [ "$head" = "$HEAD_SHA" ] && echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$ON_PULL_REQUEST" = true ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           open=$(gh pr list --state open --json headRefName \
@@ -70,7 +75,7 @@ jobs:
         if: steps.guard.outputs.run == 'true'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          allowed_bots: "dependabot[bot],github-actions[bot]"
+          allowed_bots: "dependabot[bot]"
           additional_permissions: |
             actions: read
           prompt: |
@@ -79,6 +84,8 @@ jobs:
             On pull request: ${{ env.ON_PULL_REQUEST }}.
 
             1. Read the failed job logs of that run and find which advisory or package caused it.
+               A failed "Dependabot notices" run only waits for the CI and Security runs it started
+               on the branch head: read those instead (`gh run list --branch <branch>`).
             2. Research it: the advisory, the first patched version, and whether that version breaks
                anything the project uses (release notes, changelog). Prefer the smallest change:
                a patch or minor bump, else an `overrides` entry in package.json.
@@ -99,4 +106,4 @@ jobs:
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 25
-            --allowedTools "Read,Edit,Glob,Grep,WebSearch,WebFetch,Bash(npm install --package-lock-only --ignore-scripts:*),Bash(npm view:*),Bash(npm ls:*),Bash(npm audit:*),Bash(npm explain:*),Bash(npm run licenses:write),Bash(git:*),Bash(gh run view:*),Bash(gh pr view:*),Bash(gh pr create:*),Bash(gh issue create:*),Bash(gh issue list:*)"
+            --allowedTools "Read,Edit,Glob,Grep,WebSearch,WebFetch,Bash(npm install --package-lock-only --ignore-scripts:*),Bash(npm view:*),Bash(npm ls:*),Bash(npm audit:*),Bash(npm explain:*),Bash(npm run licenses:write),Bash(git:*),Bash(gh run view:*),Bash(gh run list:*),Bash(gh pr view:*),Bash(gh pr create:*),Bash(gh issue create:*),Bash(gh issue list:*)"

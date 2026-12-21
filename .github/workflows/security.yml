@@ -5,6 +5,8 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  # Started by dependabot-notices.yml after it commits to a Dependabot branch.
+  workflow_dispatch:
   schedule:
     # Weekly, Monday 04:27 UTC, to catch newly disclosed advisories.
     - cron: "27 4 * * 1"
