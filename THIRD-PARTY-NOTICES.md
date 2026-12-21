@@ -517,7 +517,7 @@ Runtime packages: 539.
 - pg-int8@1.0.1
 - picocolors@1.1.1
 - require-main-filename@2.0.0
-- semver@7.8.5
+- semver@7.8.6
 - set-blocking@2.0.0
 - signal-exit@3.0.7
 - signal-exit@4.1.0
