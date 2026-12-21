@@ -27,7 +27,10 @@ runs as an unprivileged user.
 Images published after 1.6.2 also carry an SBOM and a build provenance
 attestation, readable with
 `docker buildx imagetools inspect whitemuush/gardik:<tag> --format '{{ json .SBOM }}'`.
-The `latest` image is rescanned for vulnerabilities every day.
+The `latest` image is rescanned for vulnerabilities every day. It is rebuilt
+from the same release every week, and the same day when the scan finds a high
+or critical vulnerability that has a fix: `docker compose pull` picks up those
+patches without a new release.
 
 ## Quick start
 
