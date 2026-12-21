@@ -5,11 +5,18 @@ name: Docker image
 # publishes `edge` so an image can be built from a branch without cutting a
 # release. GHCR is what the repository's Packages list shows: without it, the
 # image looks absent to anyone looking for it from GitHub.
+# A rebuild (weekly, or when the daily image scan fails) republishes the latest
+# release from its own tag, so Alpine fixes reach `latest` without a release.
 on:
   push:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_run:
+    workflows: [Image scan]
+    types: [completed]
 
 permissions:
   contents: read
@@ -18,9 +25,17 @@ jobs:
   publish:
     name: Build and push
     runs-on: ubuntu-latest
-    # Gated environment: the job waits for a manual approval before anything is
-    # pushed publicly, and it is where the Docker Hub credentials live.
-    environment: dockerhub
+    # Only a scheduled scan counts: the scan also runs on pull requests that edit it.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'schedule')
+    concurrency:
+      group: docker-publish
+      cancel-in-progress: false
+    # Gated environment: a release waits for a manual approval before anything
+    # is pushed publicly. A rebuild only republishes code that was already
+    # approved, so its environment has no reviewer.
+    environment: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && 'dockerhub-rebuild' || 'dockerhub' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -31,8 +46,18 @@ jobs:
       # Spelled out rather than built from github.repository, which keeps the
       # owner's capitals and GHCR only accepts lowercase names.
       GHCR_IMAGE: ${{ vars.GHCR_IMAGE || 'ghcr.io/whitemuush/gardik' }}
+      REBUILD: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' }}
     steps:
+      - name: Find the release to rebuild
+        id: release
+        if: env.REBUILD == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -61,6 +86,9 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.tag }},enable=${{ env.REBUILD == 'true' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.release.outputs.tag }},enable=${{ env.REBUILD == 'true' }}
+            type=raw,value=latest,enable=${{ env.REBUILD == 'true' }}
             type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' }}
 
       - name: Build the image
