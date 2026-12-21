@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 5
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      contains(fromJSON('["pull_request", "workflow_dispatch"]'), github.event.workflow_run.event) &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       (startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-patch-') ||
        startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-security-') ||
