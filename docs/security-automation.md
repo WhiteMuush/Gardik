@@ -1,0 +1,111 @@
+# About the security automation
+
+Gardik watches other people's exposure, so its own supply chain is watched
+continuously too. This page explains what is checked, how a fix reaches `main`
+and the published image without waiting for the maintainer, and what never
+changes without a human. To set it up on a repository, see
+[How to set up the security automation](security-automation-setup.md).
+
+## What is watched
+
+Three things are checked, on a schedule and on every change:
+
+- Dependencies: Dependabot raises an alert as soon as an advisory is published
+  for a package in the lockfile. `npm audit` blocks every push and pull request
+  on a high or critical production advisory, and runs again every Monday on
+  `main` to catch advisories published since the last change.
+- Code: CodeQL static analysis, Gitleaks and TruffleHog secret scanning, and a
+  dependency review that rejects a pull request adding a package with a high
+  or critical advisory.
+- Published image: Trivy scans every image before it is pushed, and rescans
+  `whitemuush/gardik:latest` every day. Findings appear in the repository's
+  Security tab.
+
+## How a fix gets out
+
+The work is split in three layers, cheapest first. Each layer only acts when
+the one before it could not.
+
+The first layer is free and deterministic. Dependabot opens a pull request for
+every security advisory, grouped so that one advisory touching several packages
+gives one pull request. The image is rebuilt from the latest release every
+Monday, and also on the morning the daily scan finds a high or critical
+vulnerability that has a fix. A rebuild takes the newest Alpine packages, which is how operating system
+advisories (OpenSSL, BusyBox) are closed between two releases. The rebuilt
+image goes through the same Trivy gate as a release before anything is pushed,
+and the workflow checks that the registries serve exactly the layers that were
+scanned.
+
+The second layer merges what is safe to merge. When every check on a
+Dependabot security or patch pull request has passed, the
+[auto-merge workflow](../.github/workflows/auto-merge.yml) squash-merges it. It
+refuses if the pull request touches anything other than `package.json`,
+`package-lock.json`, `Dockerfile` or `THIRD-PARTY-NOTICES.md`, if its author
+does not match its branch, or if a commit was pushed after the checks ran.
+
+The third layer is an agent. When the free automation fails (the weekly audit
+is red, a rebuilt image still fails its scan, or the CI of a Dependabot
+security pull request breaks), the
+[security agent](../.github/workflows/security-agent.yml) asks Claude to
+investigate. Claude reads the failed logs, researches the advisory and the
+first patched version, and proposes the smallest dependency change: a patch
+bump, or an `overrides` entry. It pushes the fix to the Dependabot pull
+request, or opens its own pull request. That pull request then goes through the
+same checks and the same auto-merge rules as any other. When the only way out
+is a code change, a major upgrade, or the failure is not a vulnerability at
+all, the agent changes nothing and opens an issue for the maintainer instead.
+
+## What always needs a human
+
+The automation only ever changes dependency versions. These always wait for
+the maintainer:
+
+- minor and major version updates, which can change behaviour;
+- any change to application code or to anything under `.github/`, including
+  the workflows described here;
+- a release: cutting a version tag, and publishing it through the `dockerhub`
+  environment, which requires a manual approval;
+- a second attempt: if a fix from the agent still fails, the agent does not
+  try again on the same pull request.
+
+## Why the agent is safe to run
+
+An agent with write access to a repository is a target, so it is boxed in on
+several sides.
+
+The text it reads is not trusted. Release notes, advisories and CI logs are
+written by strangers and could carry instructions aimed at the agent. The
+agent is told to treat them as data, but the real protection is what it is
+allowed to do. Its tools are an explicit allow list: reading and editing files,
+`npm install --package-lock-only --ignore-scripts`, read-only `npm` and `gh`
+commands, `git`, and opening a pull request or an issue. Because installs only
+rewrite the lockfile and never run install scripts, no dependency code executes
+in the job that holds the tokens. The code is built and tested later by the
+normal CI, which holds no secret.
+
+What it produces is checked like anything else. Its changes reach `main` only
+through the auto-merge rules above, so a change outside the dependency files
+waits for a human. The Claude GitHub App has no permission on workflow files,
+so the agent cannot weaken the checks that judge it.
+
+Its credentials are short-lived and narrow. The GitHub token Claude works with
+is minted per run and scoped to this repository. The workflows grant their
+`GITHUB_TOKEN` only the permissions each job needs, and every third-party
+action is pinned to a full commit SHA.
+
+Its cost is bounded. It only runs when the free layers failed, at most one
+fix is open at a time, and each run is capped at 25 turns.
+
+## Limits
+
+A rebuild republishes the code of the latest release. A vulnerable npm package
+inside the image is therefore fixed on `main` by the automation, but reaches
+the image only with the next release.
+
+Merges made by the auto-merge workflow do not start a new CI run on `main`:
+GitHub never triggers workflows from its own workflow token. The pull request's
+own checks, run on the exact commit that is merged, are what gate it.
+
+When an advisory has no fixed version anywhere, nothing can patch it. The image
+scan ignores unfixed findings so it stays actionable, and the agent opens an
+issue describing the exposure.
