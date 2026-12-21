@@ -25,10 +25,10 @@ jobs:
   publish:
     name: Build and push
     runs-on: ubuntu-latest
-    # Only a scheduled scan counts: the scan also runs on pull requests that edit it.
+    # A scan run on a pull request that edits it does not count.
     if: >-
       github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'schedule')
+      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event != 'pull_request')
     concurrency:
       group: docker-publish
       cancel-in-progress: false
