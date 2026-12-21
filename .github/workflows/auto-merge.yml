@@ -8,6 +8,13 @@ on:
   workflow_run:
     workflows: [CI, Security]
     types: [completed]
+  # Runs started with the workflow token fire no workflow_run event, so
+  # dependabot-notices.yml calls this itself once its dispatched checks pass.
+  workflow_call:
+    inputs:
+      branch:
+        type: string
+        required: true
 
 permissions: {}
 
@@ -17,34 +24,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: >-
+      inputs.branch != '' || (
       github.event.workflow_run.conclusion == 'success' &&
-      contains(fromJSON('["pull_request", "workflow_dispatch"]'), github.event.workflow_run.event) &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      (startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-patch-') ||
-       startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-security-') ||
-       startsWith(github.event.workflow_run.head_branch, 'claude/security-'))
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     permissions:
       contents: write
       pull-requests: write
       checks: read
     concurrency:
-      group: auto-merge-${{ github.event.workflow_run.head_branch }}
+      group: auto-merge-${{ inputs.branch || github.event.workflow_run.head_branch }}
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      BRANCH: ${{ github.event.workflow_run.head_branch }}
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      BRANCH: ${{ inputs.branch || github.event.workflow_run.head_branch }}
+      # Empty when called: the branch head is then the commit that was checked.
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - name: Merge if the pull request is safe and fully green
         run: |
+          case "$BRANCH" in
+            dependabot/npm_and_yarn/npm-patch-* | dependabot/npm_and_yarn/npm-security-* | claude/security-*) ;;
+            *) echo "$BRANCH is not a branch this workflow merges: skipped."; exit 0 ;;
+          esac
+
           pr=$(gh pr view "$BRANCH" --json number,author,state,baseRefName,headRefOid,files)
           number=$(jq -r .number <<<"$pr")
           author=$(jq -r .author.login <<<"$pr")
+          head_sha=$(jq -r .headRefOid <<<"$pr")
 
           if [ "$(jq -r .state <<<"$pr")" != OPEN ] || [ "$(jq -r .baseRefName <<<"$pr")" != main ] \
-            || [ "$(jq -r .headRefOid <<<"$pr")" != "$HEAD_SHA" ]; then
-            echo "PR #$number is closed, not on main or moved past $HEAD_SHA: skipped."
+            || { [ -n "$TESTED_SHA" ] && [ "$head_sha" != "$TESTED_SHA" ]; }; then
+            echo "PR #$number is closed, not on main or moved past $TESTED_SHA: skipped."
             exit 0
           fi
 
@@ -62,8 +74,8 @@ jobs:
           fi
 
           # Each finished workflow fires this job, so only the last one to finish merges.
-          pending=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/check-runs" --paginate \
-            --jq '.check_runs[] | select(.name != "Merge when green")
+          pending=$(gh api "repos/$GH_REPO/commits/$head_sha/check-runs" --paginate \
+            --jq '.check_runs[] | select(.name | test("Merge when green|Regenerate license notices") | not)
               | select(.status != "completed"
                 or (.conclusion | IN("success", "skipped", "neutral") | not)) | .name')
           if [ -n "$pending" ]; then
@@ -71,4 +83,4 @@ jobs:
             exit 0
           fi
 
-          gh pr merge "$number" --squash --match-head-commit "$HEAD_SHA"
+          gh pr merge "$number" --squash --match-head-commit "$head_sha"
