@@ -1,0 +1,50 @@
+name: Dependabot notices
+
+# Dependabot bumps versions but runs no script, so THIRD-PARTY-NOTICES.md goes
+# stale and the license gate fails every npm pull request it opens. This job
+# regenerates the file on the pull request branch. A push made with the
+# workflow token starts no workflow, so CI is dispatched on the new commit.
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notices:
+    name: Regenerate license notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    permissions:
+      contents: write
+      actions: write # dispatch CI on the new commit
+    env:
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # The script reads package-lock.json only: no dependency is installed or run.
+      - name: Regenerate and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm run licenses:write
+          if git diff --quiet; then
+            echo "Notices already match the lockfile."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "build(deps): regenerate license notices"
+          git push origin "HEAD:$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"

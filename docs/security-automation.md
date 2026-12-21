@@ -28,7 +28,10 @@ the one before it could not.
 
 The first layer is free and deterministic. Dependabot opens a pull request for
 every security advisory, grouped so that one advisory touching several packages
-gives one pull request. The image is rebuilt from the latest release every
+gives one pull request. Dependabot runs no script, so a small
+[job](../.github/workflows/dependabot-notices.yml) regenerates the license
+notices on its branch from the lockfile, without installing anything, and
+restarts CI on the new commit. The image is rebuilt from the latest release every
 Monday, and also on the morning the daily scan finds a high or critical
 vulnerability that has a fix. A rebuild takes the newest Alpine packages, which is how operating system
 advisories (OpenSSL, BusyBox) are closed between two releases. The rebuilt
