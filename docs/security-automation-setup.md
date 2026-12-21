@@ -28,6 +28,9 @@ published image has a fixable vulnerability, the scan fails and a
 `Docker image` run starts within a minute, in the `dockerhub-rebuild`
 environment.
 
+To rebuild and republish the highest version tag without waiting, run
+`gh workflow run docker-publish.yml -f rebuild=true`.
+
 The first time the agent runs, open its run in the Actions tab and check the
 `Fix with Claude` step: an authentication error means the token from step 4 is
 missing from one of the two secret stores of step 5.
