@@ -47,7 +47,8 @@ Dependabot security or patch pull request has passed, the
 [auto-merge workflow](../.github/workflows/auto-merge.yml) squash-merges it. It
 refuses if the pull request touches anything other than `package.json`,
 `package-lock.json`, `Dockerfile` or `THIRD-PARTY-NOTICES.md`, if its author
-does not match its branch, or if a commit was pushed after the checks ran.
+does not match its branch, or if a commit was pushed after the checks ran. When a
+ruleset requires a review, it leaves the pull request to the maintainer.
 
 The third layer is an agent. When the free automation fails (the daily audit
 is red, a rebuilt image still fails its scan, or the CI of a Dependabot
@@ -63,6 +64,38 @@ all, the agent changes nothing and opens an issue labelled `security-agent` for
 the maintainer instead. While such an issue is open, the agent does not react
 to scheduled failures again, so it does not spend a run every day on a
 decision only a human can make.
+
+## How pull requests are reviewed
+
+Every pull request, forks and Dependabot included, goes through the
+[review workflow](../.github/workflows/pr-review.yml). It posts
+one report listing the files it analyzed, what checked each of them and what it
+found, and updates it on every push. Its check turns red on an alert, or when
+part of the change could not be reviewed. It never approves.
+
+Fixed rules run first and cannot be talked out of a finding: invisible
+characters, packages downloaded from outside the npm registry or without an
+integrity hash, new install scripts, and sensitive files changed by an outside
+contributor. A language model then looks for what rules cannot describe, such
+as a backdoor or a stolen credential.
+
+A pull request can carry text written to manipulate that model, so the model is
+given nothing worth hijacking:
+
+- it has no tools, and the job that calls it cannot write to the repository;
+- it never sees the title, the description or the comments, only the diff,
+  encoded as JSON;
+- it can only answer with a category from a fixed list, a file number and a
+  line number. Every published sentence comes from
+  [`rules.mjs`](../scripts/pr-review/rules.mjs), never from the model;
+- code from the pull request is never checked out, installed or run.
+
+A successful manipulation can therefore hide or invent a finding, but it cannot
+act or speak. A silent review is not proof that a change is safe.
+
+The model runs on the free tier of Groq, which receives the public diff. A diff
+of more than about 70,000 characters is only partly reviewed, and the report
+says so. The lockfile and the license notices are not sent to the model.
 
 ## What always needs a human
 

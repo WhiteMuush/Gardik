@@ -49,7 +49,7 @@ jobs:
             *) echo "$BRANCH is not a branch this workflow merges: skipped."; exit 0 ;;
           esac
 
-          pr=$(gh pr view "$BRANCH" --json number,author,state,baseRefName,headRefOid,files)
+          pr=$(gh pr view "$BRANCH" --json number,author,state,baseRefName,headRefOid,files,reviewDecision)
           number=$(jq -r .number <<<"$pr")
           author=$(jq -r .author.login <<<"$pr")
           head_sha=$(jq -r .headRefOid <<<"$pr")
@@ -57,6 +57,11 @@ jobs:
           if [ "$(jq -r .state <<<"$pr")" != OPEN ] || [ "$(jq -r .baseRefName <<<"$pr")" != main ] \
             || { [ -n "$TESTED_SHA" ] && [ "$head_sha" != "$TESTED_SHA" ]; }; then
             echo "PR #$number is closed, not on main or moved past $TESTED_SHA: skipped."
+            exit 0
+          fi
+
+          if [ "$(jq -r .reviewDecision <<<"$pr")" = REVIEW_REQUIRED ]; then
+            echo "PR #$number waits for the maintainer's review: skipped."
             exit 0
           fi
 
@@ -74,8 +79,10 @@ jobs:
           fi
 
           # Each finished workflow fires this job, so only the last one to finish merges.
+          # PR review cannot fire it: a running review is not waited for, a failed one blocks.
           pending=$(gh api "repos/$GH_REPO/commits/$head_sha/check-runs" --paginate \
             --jq '.check_runs[] | select(.name | test("Merge when green|Regenerate license notices") | not)
+              | select((.name | startswith("PR review")) and .status != "completed" | not)
               | select(.status != "completed"
                 or (.conclusion | IN("success", "skipped", "neutral") | not)) | .name')
           if [ -n "$pending" ]; then
