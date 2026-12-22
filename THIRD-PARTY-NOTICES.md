@@ -249,7 +249,7 @@ Runtime packages: 538.
 - empathic@2.0.0
 - env-paths@3.0.0
 - es-module-lexer@2.3.2
-- es-toolkit@1.47.0
+- es-toolkit@1.54.0
 - esbuild@0.28.1
 - escape-html@1.0.3
 - estree-walker@3.0.3
