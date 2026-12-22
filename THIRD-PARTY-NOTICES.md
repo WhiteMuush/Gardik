@@ -9,7 +9,7 @@ Generated from `package-lock.json`; do not edit by hand. Regenerate with
 `npm run licenses:write`. Build-time-only dependencies are excluded: they
 are not part of anything that ships.
 
-Runtime packages: 536.
+Runtime packages: 537.
 
 ## Obligations worth knowing
 
@@ -23,7 +23,7 @@ Runtime packages: 536.
 
 ## Packages by license
 
-### MIT (389)
+### MIT (390)
 
 - @authenio/xml-encryption@6.0.2
 - @babel/helper-string-parser@7.29.7
@@ -34,16 +34,16 @@ Runtime packages: 536.
 - @base-ui/react@1.9.0
 - @base-ui/utils@0.5.0
 - @bcoe/v8-coverage@1.0.2
-- @better-auth/core@1.7.14
-- @better-auth/drizzle-adapter@1.7.14
-- @better-auth/kysely-adapter@1.7.14
-- @better-auth/memory-adapter@1.7.14
-- @better-auth/mongo-adapter@1.7.14
-- @better-auth/passkey@1.7.14
-- @better-auth/prisma-adapter@1.7.14
-- @better-auth/sso@1.7.14
-- @better-auth/telemetry@1.7.14
-- @better-auth/utils@0.5.1
+- @better-auth/core@1.7.31
+- @better-auth/drizzle-adapter@1.7.31
+- @better-auth/kysely-adapter@1.7.31
+- @better-auth/memory-adapter@1.7.31
+- @better-auth/mongo-adapter@1.7.31
+- @better-auth/passkey@1.7.31
+- @better-auth/prisma-adapter@1.7.31
+- @better-auth/sso@1.7.31
+- @better-auth/telemetry@1.7.31
+- @better-auth/utils@0.5.3
 - @better-fetch/fetch@1.3.3
 - @emnapi/runtime@1.11.3
 - @esbuild/aix-ppc64@0.28.1
@@ -97,7 +97,7 @@ Runtime packages: 536.
 - @noble/hashes@2.3.0
 - @noble/hashes@2.4.0
 - @nodable/entities@3.1.0
-- @oxc-project/types@0.155.0
+- @oxc-project/types@0.163.0
 - @peculiar/asn1-android@2.11.1
 - @peculiar/asn1-cms@2.11.1
 - @peculiar/asn1-csr@2.11.1
@@ -134,22 +134,23 @@ Runtime packages: 536.
 - @react-pdf/textkit@7.0.1
 - @react-pdf/types@2.14.0
 - @reduxjs/toolkit@2.12.0
-- @rolldown/binding-android-arm-eabi@1.2.15
-- @rolldown/binding-android-arm64@1.2.15
-- @rolldown/binding-darwin-arm64@1.2.15
-- @rolldown/binding-darwin-x64@1.2.15
-- @rolldown/binding-freebsd-x64@1.2.15
-- @rolldown/binding-linux-arm-gnueabihf@1.2.15
-- @rolldown/binding-linux-arm64-gnu@1.2.15
-- @rolldown/binding-linux-arm64-musl@1.2.15
-- @rolldown/binding-linux-ppc64-gnu@1.2.15
-- @rolldown/binding-linux-s390x-gnu@1.2.15
-- @rolldown/binding-linux-x64-gnu@1.2.15
-- @rolldown/binding-linux-x64-musl@1.2.15
-- @rolldown/binding-openharmony-arm64@1.2.15
-- @rolldown/binding-win32-arm64-msvc@1.2.15
-- @rolldown/binding-win32-x64-msvc@1.2.15
-- @rolldown/pluginutils@1.0.1
+- @rolldown/binding-android-arm-eabi@1.5.1
+- @rolldown/binding-android-arm64@1.5.1
+- @rolldown/binding-darwin-arm64@1.5.1
+- @rolldown/binding-darwin-x64@1.5.1
+- @rolldown/binding-freebsd-x64@1.5.1
+- @rolldown/binding-linux-arm-gnueabihf@1.5.1
+- @rolldown/binding-linux-arm64-gnu@1.5.1
+- @rolldown/binding-linux-arm64-musl@1.5.1
+- @rolldown/binding-linux-ppc64-gnu@1.5.1
+- @rolldown/binding-linux-s390x-gnu@1.5.1
+- @rolldown/binding-linux-x64-gnu@1.5.1
+- @rolldown/binding-linux-x64-musl@1.5.1
+- @rolldown/binding-openharmony-arm64@1.5.1
+- @rolldown/binding-wasm32-wasi@1.5.1
+- @rolldown/binding-win32-arm64-msvc@1.5.1
+- @rolldown/binding-win32-x64-msvc@1.5.1
+- @rolldown/pluginutils@1.1.2
 - @simplewebauthn/browser@13.3.0
 - @simplewebauthn/server@13.3.3
 - @standard-schema/spec@1.1.0
@@ -213,8 +214,8 @@ Runtime packages: 536.
 - aws-ssl-profiles@1.1.2
 - base64-js@0.0.8
 - base64-js@1.5.1
-- better-auth@1.7.14
-- better-call@1.4.4
+- better-auth@1.7.31
+- better-call@1.4.6
 - better-result@2.10.0
 - bidi-js@1.0.3
 - bowser@2.15.0
@@ -233,7 +234,7 @@ Runtime packages: 536.
 - color-string@2.1.4
 - confbox@0.2.4
 - confbox@0.3.1
-- cross-spawn@7.0.6
+- cross-spawn@7.1.2
 - csstype@3.2.3
 - decamelize@1.2.0
 - decimal.js-light@2.5.1
@@ -247,7 +248,7 @@ Runtime packages: 536.
 - empathic@2.0.0
 - env-paths@3.0.0
 - es-module-lexer@2.3.2
-- es-toolkit@1.47.0
+- es-toolkit@1.54.0
 - esbuild@0.28.1
 - escape-html@1.0.3
 - estree-walker@3.0.3
@@ -296,10 +297,10 @@ Runtime packages: 536.
 - magic-string@1.4.4
 - magicast@0.5.5
 - media-engine@2.0.0
-- mysql2@3.24.3
-- named-placeholders@1.1.6
+- mysql2@3.27.0
 - nanoid@3.3.18
 - nanostores@1.5.5
+- napi-windows-process-start-time@0.1.0
 - next@16.4.6
 - normalize-svg-path@1.1.0
 - object-assign@4.1.1
@@ -365,7 +366,7 @@ Runtime packages: 536.
 - restructure@3.0.2
 - ret@0.5.0
 - retry@0.12.0
-- rolldown@1.2.15
+- rolldown@1.5.1
 - rou3@0.9.2
 - safe-regex2@5.1.1
 - safer-buffer@2.1.2
@@ -375,7 +376,7 @@ Runtime packages: 536.
 - set-cookie-parser@3.2.1
 - shebang-command@2.0.0
 - shebang-regex@3.0.0
-- sql-escaper@1.5.1
+- sql-escaper@1.10.5
 - std-env@3.10.0
 - std-env@4.3.0
 - string-width@4.2.3
@@ -399,7 +400,7 @@ Runtime packages: 536.
 - unicode-trie@2.0.0
 - use-sync-external-store@1.7.0
 - valibot@1.4.2
-- vite@8.3.5
+- vite@8.4.5
 - vitest@5.0.5
 - why-is-node-running@3.2.1
 - wrap-ansi@6.2.0
@@ -514,7 +515,7 @@ Runtime packages: 536.
 - pg-int8@1.0.1
 - picocolors@1.1.1
 - require-main-filename@2.0.0
-- semver@7.8.5
+- semver@7.8.6
 - set-blocking@2.0.0
 - signal-exit@3.0.7
 - signal-exit@4.1.0
