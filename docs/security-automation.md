@@ -12,8 +12,10 @@ Three things are checked, on a schedule and on every change:
 
 - Dependencies: Dependabot raises an alert as soon as an advisory is published
   for a package in the lockfile. `npm audit` blocks every push and pull request
-  on a high or critical production advisory, and runs again every Monday on
-  `main` to catch advisories published since the last change.
+  on a high or critical production advisory. Every day it runs again on
+  `main` over the whole tree, development dependencies included, and fails on
+  any moderate or worse advisory, so one that Dependabot cannot patch (for
+  example a version pinned by an `overrides` entry) still reaches the agent.
 - Code: CodeQL static analysis, Gitleaks and TruffleHog secret scanning, and a
   dependency review that rejects a pull request adding a package with a high
   or critical advisory.
@@ -47,7 +49,7 @@ refuses if the pull request touches anything other than `package.json`,
 `package-lock.json`, `Dockerfile` or `THIRD-PARTY-NOTICES.md`, if its author
 does not match its branch, or if a commit was pushed after the checks ran.
 
-The third layer is an agent. When the free automation fails (the weekly audit
+The third layer is an agent. When the free automation fails (the daily audit
 is red, a rebuilt image still fails its scan, or the CI of a Dependabot
 security pull request breaks), the
 [security agent](../.github/workflows/security-agent.yml) asks Claude to
@@ -57,7 +59,10 @@ bump, or an `overrides` entry. It pushes the fix to the Dependabot pull
 request, or opens its own pull request. That pull request then goes through the
 same checks and the same auto-merge rules as any other. When the only way out
 is a code change, a major upgrade, or the failure is not a vulnerability at
-all, the agent changes nothing and opens an issue for the maintainer instead.
+all, the agent changes nothing and opens an issue labelled `security-agent` for
+the maintainer instead. While such an issue is open, the agent does not react
+to scheduled failures again, so it does not spend a run every day on a
+decision only a human can make.
 
 ## What always needs a human
 
@@ -98,7 +103,8 @@ is minted per run and scoped to this repository. The workflows grant their
 action is pinned to a full commit SHA.
 
 Its cost is bounded. It only runs when the free layers failed, at most one
-fix is open at a time, and each run is capped at 25 turns.
+fix or one of its issues is open at a time, and each run is capped at 25
+turns.
 
 ## Limits
 
