@@ -1,7 +1,7 @@
 name: PR review
 
-# Reviews every pull request, forks included, and posts a report on
-# each. pull_request_target gives access to the API key, so this file
+# Reviews every pull request, forks included. The report is always in
+# the job summary, and also in a comment when something needs a look. pull_request_target gives access to the API key, so this file
 # must never check out, install or run anything from the pull request: its
 # content is only read through the API, as data.
 on:
@@ -19,7 +19,7 @@ jobs:
   analyze:
     name: PR review (analyze)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read

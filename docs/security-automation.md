@@ -68,9 +68,12 @@ decision only a human can make.
 ## How pull requests are reviewed
 
 Every pull request, forks and Dependabot included, goes through the
-[review workflow](../.github/workflows/pr-review.yml). It posts
-one report listing the files it analyzed, what checked each of them and what it
-found, and updates it on every push. Its check turns red on an alert, or when
+[review workflow](../.github/workflows/pr-review.yml). Its
+report lists the files it analyzed, what checked each of them and what it
+found. The report is always in the summary of the workflow run. It is also
+posted as a comment that mentions the maintainer, but only when something needs
+a look, so a clean pull request sends no email. A file identical to the one on
+`main` is not sent to the model again. Its check turns red on an alert, or when
 part of the change could not be reviewed. It never approves.
 
 Fixed rules run first and cannot be talked out of a finding: invisible
@@ -96,6 +99,11 @@ act or speak. A silent review is not proof that a change is safe.
 The model runs on the free tier of Groq, which receives the public diff. A diff
 of more than about 70,000 characters is only partly reviewed, and the report
 says so. The lockfile and the license notices are not sent to the model.
+
+When the checks of a pull request opened by someone else fail, the
+[failure notice](../.github/workflows/pr-failure-notice.yml) mentions the
+maintainer in a comment, once per commit. GitHub already emails the author of a
+failed run, so the maintainer's own pull requests get no comment.
 
 ## What always needs a human
 
