@@ -8,8 +8,8 @@ on:
   # Started by dependabot-notices.yml after it commits to a Dependabot branch.
   workflow_dispatch:
   schedule:
-    # Weekly, Monday 04:27 UTC, to catch newly disclosed advisories.
-    - cron: "27 4 * * 1"
+    # Daily, 04:27 UTC, to catch newly disclosed advisories.
+    - cron: "27 4 * * *"
 
 permissions:
   contents: read
@@ -40,10 +40,10 @@ jobs:
         run: npm audit --audit-level=high
         continue-on-error: true
 
-      # The weekly run blocks on the whole tree, dev dependencies included, so
+      # The daily run blocks on the whole tree, dev dependencies included, so
       # an advisory Dependabot cannot patch (an override, a transitive pin)
       # still fails a run, and that failure calls the security agent.
-      - name: npm audit (full tree, weekly gate)
+      - name: npm audit (full tree, daily gate)
         if: github.event_name == 'schedule'
         run: npm audit --audit-level=moderate
 

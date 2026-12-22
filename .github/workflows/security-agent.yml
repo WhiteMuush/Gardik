@@ -1,6 +1,6 @@
 name: Security agent
 
-# Calls Claude only when the free automation failed: the weekly audit, an image
+# Calls Claude only when the free automation failed: the daily audit, an image
 # rebuild whose scan still finds a fixable vulnerability, or the CI of a
 # security or patch dependency pull request. Claude proposes the fix in a pull
 # request; auto-merge.yml merges it only if it touches dependency files alone
@@ -42,7 +42,7 @@ jobs:
       ON_PULL_REQUEST: ${{ github.event.workflow_run.event == 'pull_request' }}
       FROM_CI: ${{ github.event.workflow_run.name == 'CI' }}
     steps:
-      # The daily scan keeps failing until a fix merges, so one open fix is enough.
+      # The daily audit keeps failing until a fix merges, so one open fix is enough.
       # A CI failure on a commit that is no longer the head is stale:
       # dependabot-notices.yml or a rebase has already moved the branch.
       - name: Skip if a fix is already open or the failure is stale
