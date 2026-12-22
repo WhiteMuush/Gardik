@@ -5,6 +5,7 @@ import { LOCKFILE, numberedLines } from "./signals.mjs"
 const CHUNK_CHARS = 14_000
 const MAX_CHUNKS = 5
 const PAUSE_MS = 65_000
+const MAX_RETRIES = 2
 const SKIPPED = new Set([LOCKFILE, "THIRD-PARTY-NOTICES.md"])
 
 const SYSTEM = `You are a security classifier for pull requests to a public self-hosted web application.
@@ -104,6 +105,7 @@ async function ask(chunk, { url, model, key }) {
     body: JSON.stringify({
       model,
       temperature: 0,
+      reasoning_effort: "low",
       max_completion_tokens: 2_000,
       messages: [
         { role: "system", content: SYSTEM },
@@ -112,7 +114,10 @@ async function ask(chunk, { url, model, key }) {
       response_format: { type: "json_schema", json_schema: { name: "review", strict: true, schema: SCHEMA } },
     }),
   })
-  if (!response.ok) throw new Error(`model API answered ${response.status}`)
+  if (!response.ok) {
+    const code = (await response.json().catch(() => null))?.error?.code
+    throw new Error(`model API answered ${response.status} ${/^[a-z_]{1,40}$/.test(code) ? code : ""}`.trim())
+  }
   return (await response.json()).choices[0].message.content
 }
 
@@ -120,17 +125,24 @@ async function ask(chunk, { url, model, key }) {
 export async function reviewWithModel(files, config, pause = PAUSE_MS) {
   const { chunks, dropped } = buildChunks(files)
   const findings = []
-  for (const [index, { ids, text }] of chunks.entries()) {
-    if (index > 0 && config.key) await new Promise((resolve) => setTimeout(resolve, pause))
+  const queue = chunks.map((chunk, index) => ({ ...chunk, part: index + 1 }))
+  let retries = config.key ? MAX_RETRIES : 0
+  for (let calls = 0; queue.length; calls += 1) {
+    const chunk = queue.shift()
+    const { ids, text, part } = chunk
+    if (calls > 0 && config.key) await new Promise((resolve) => setTimeout(resolve, pause))
     try {
       if (!config.key) throw new Error("no API key")
       findings.push(...parseAnswer(await ask(text, config), files))
     } catch (error) {
       // The answer itself is never logged, only our own message or the error type.
       console.error(
-        `Part ${index + 1} was not reviewed: ${error instanceof SyntaxError ? "invalid JSON" : error.message}`
+        `Part ${part} was not reviewed: ${error instanceof SyntaxError ? "invalid JSON" : error.message}`
       )
-      ids.forEach((id) => dropped.add(id))
+      if (retries > 0) {
+        retries -= 1
+        queue.push(chunk)
+      } else ids.forEach((id) => dropped.add(id))
     }
   }
   const read = new Set(chunks.flatMap(({ ids }) => [...ids]).filter((id) => !dropped.has(id)))

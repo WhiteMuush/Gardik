@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest"
-import { parseReport, render } from "./report.mjs"
+import { findingsKey, parseReport, render } from "./report.mjs"
 
 const sha = "a".repeat(40)
 
@@ -44,4 +44,17 @@ it.each([
 ])("treats an unusable analysis as incomplete", (text) => {
   vi.spyOn(console, "error").mockImplementation(() => {})
   expect(parseReport(text)).toEqual({ findings: [{ rule: "incomplete", path: null, line: null }], files: [] })
+})
+
+it("calls the owner only when there is something to look at", () => {
+  const findings = [{ rule: "backdoor", path: "src/a.ts", line: 3 }]
+  expect(render({ findings, files: [] }, sha, "owner")).toContain("@owner, please look")
+  expect(render({ findings: [], files: [] }, sha, "owner")).not.toContain("@owner")
+})
+
+it("recognizes the same findings on another commit", () => {
+  const key = (line, commit) =>
+    findingsKey(render({ findings: [{ rule: "backdoor", path: "a", line }], files: [] }, commit, "owner"))
+  expect(key(1, sha)).toBe(key(1, "b".repeat(40)))
+  expect(key(1, sha)).not.toBe(key(2, sha))
 })

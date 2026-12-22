@@ -38,6 +38,15 @@ export function fileSignals(pr, files) {
   return findings
 }
 
+// A file identical to the default branch was already reviewed there, for example when main is merged into develop.
+export function markMerged(files, tree) {
+  const blobs = new Map(tree.filter((entry) => entry.type === "blob").map((entry) => [entry.path, entry.sha]))
+  return files.map((file) => ({
+    ...file,
+    merged: file.status !== "removed" && blobs.get(file.filename) === file.sha,
+  }))
+}
+
 export function lockfileSignals(before, after) {
   const known = before.packages ?? {}
   const findings = new Set()

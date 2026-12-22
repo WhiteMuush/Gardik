@@ -28,7 +28,14 @@ function table(header, rows) {
   return [header, header.replace(/[^|]+/g, "---"), ...rows.slice(0, MAX_ROWS), ...more, ""]
 }
 
-export function render({ findings, files }, sha) {
+// Compares two reports by what they found, ignoring the commit and the file list.
+export const findingsKey = (body) =>
+  body
+    .split("\n")
+    .filter((line) => /^\| (\*\*Alert\*\*|Attention) \|/.test(line))
+    .join("\n")
+
+export function render({ findings, files }, sha, owner) {
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("invalid commit SHA")
   const sorted = [...findings].sort((a, b) => isAlert(b) - isAlert(a))
   const title = findings.some(isAlert)
@@ -44,6 +51,7 @@ export function render({ findings, files }, sha) {
     "",
     `Files analyzed: ${files.length} (+${sum("added")} -${sum("removed")} lines), ${read} of them also read by the model.`,
     "",
+    ...(findings.length ? [`@${owner}, please look at this before anyone merges it.`, ""] : []),
     ...table("| Level | Where | What |", [...new Set(sorted.map(findingRow))]),
     "<details><summary>File by file</summary>",
     "",
@@ -64,8 +72,9 @@ function findingRow({ rule, path, line }) {
   return `| ${level === "alert" ? "**Alert**" : "Attention"} | ${where} | ${text} |`
 }
 
-function fileRow({ path, added, removed, read }, findings) {
+function fileRow({ path, added, removed, read, merged }, findings) {
   const own = findings.filter((finding) => finding.path === path)
   const result = own.some(isAlert) ? "**Alert**" : own.length ? "Attention" : "Nothing found"
-  return `| ${safePath(path)} | +${added} -${removed} | ${read ? "Rules and model" : "Rules only"} | ${result} |`
+  const checked = merged ? "Already on the default branch" : read ? "Rules and model" : "Rules only"
+  return `| ${safePath(path)} | +${added} -${removed} | ${checked} | ${result} |`
 }

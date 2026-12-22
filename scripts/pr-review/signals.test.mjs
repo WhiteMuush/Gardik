@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fileSignals, lockfileSignals, numberedLines } from "./signals.mjs"
+import { fileSignals, lockfileSignals, markMerged, numberedLines } from "./signals.mjs"
 
 const pr = (over = {}) => ({
   title: "feat: x",
@@ -81,6 +81,17 @@ describe("lockfileSignals", () => {
       "missing-integrity",
     ])
   })
+})
+
+it("recognizes only files identical to the default branch", () => {
+  const tree = [{ type: "blob", path: "a", sha: "1" }]
+  const files = [
+    { filename: "a", sha: "1", status: "modified" },
+    { filename: "a", sha: "2", status: "modified" },
+    { filename: "b", sha: "1", status: "added" },
+    { filename: "a", sha: "1", status: "removed" },
+  ]
+  expect(markMerged(files, tree).map((f) => f.merged)).toEqual([true, false, false, false])
 })
 
 it("numbers the lines of the new file", () => {
