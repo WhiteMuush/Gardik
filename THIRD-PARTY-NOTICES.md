@@ -9,7 +9,7 @@ Generated from `package-lock.json`; do not edit by hand. Regenerate with
 `npm run licenses:write`. Build-time-only dependencies are excluded: they
 are not part of anything that ships.
 
-Runtime packages: 539.
+Runtime packages: 538.
 
 ## Obligations worth knowing
 
@@ -23,7 +23,7 @@ Runtime packages: 539.
 
 ## Packages by license
 
-### MIT (392)
+### MIT (391)
 
 - @authenio/xml-encryption@6.0.2
 - @babel/helper-string-parser@7.29.7
@@ -298,8 +298,7 @@ Runtime packages: 539.
 - magic-string@1.4.5
 - magicast@0.5.5
 - media-engine@2.0.0
-- mysql2@3.24.3
-- named-placeholders@1.1.6
+- mysql2@3.27.0
 - nanoid@3.3.18
 - nanostores@1.5.5
 - napi-windows-process-start-time@0.1.0
@@ -378,7 +377,7 @@ Runtime packages: 539.
 - set-cookie-parser@3.2.1
 - shebang-command@2.0.0
 - shebang-regex@3.0.0
-- sql-escaper@1.5.1
+- sql-escaper@1.10.5
 - std-env@3.10.0
 - std-env@4.3.0
 - string-width@4.2.3
