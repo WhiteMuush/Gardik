@@ -1,0 +1,93 @@
+name: Auto-merge
+
+# Merges the security and patch dependency pull requests, and the fixes the
+# security agent opens, once every check on their head commit has passed.
+# Repository auto-merge is off and the demo repository has no branch
+# protection, so the merge is done here rather than with `gh pr merge --auto`.
+on:
+  workflow_run:
+    workflows: [CI, Security]
+    types: [completed]
+  # Runs started with the workflow token fire no workflow_run event, so
+  # dependabot-notices.yml calls this itself once its dispatched checks pass.
+  workflow_call:
+    inputs:
+      branch:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  merge:
+    name: Merge when green
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      inputs.branch != '' || (
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    concurrency:
+      group: auto-merge-${{ inputs.branch || github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ inputs.branch || github.event.workflow_run.head_branch }}
+      # Empty when called: the branch head is then the commit that was checked.
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge if the pull request is safe and fully green
+        run: |
+          case "$BRANCH" in
+            dependabot/npm_and_yarn/npm-patch-* | dependabot/npm_and_yarn/npm-security-* | claude/security-*) ;;
+            *) echo "$BRANCH is not a branch this workflow merges: skipped."; exit 0 ;;
+          esac
+
+          pr=$(gh pr view "$BRANCH" --json number,author,state,baseRefName,headRefOid,files,reviewDecision)
+          number=$(jq -r .number <<<"$pr")
+          author=$(jq -r .author.login <<<"$pr")
+          head_sha=$(jq -r .headRefOid <<<"$pr")
+
+          if [ "$(jq -r .state <<<"$pr")" != OPEN ] || [ "$(jq -r .baseRefName <<<"$pr")" != main ] \
+            || { [ -n "$TESTED_SHA" ] && [ "$head_sha" != "$TESTED_SHA" ]; }; then
+            echo "PR #$number is closed, not on main or moved past $TESTED_SHA: skipped."
+            exit 0
+          fi
+
+          if [ "$(jq -r .reviewDecision <<<"$pr")" = REVIEW_REQUIRED ]; then
+            echo "PR #$number waits for the maintainer's review: skipped."
+            exit 0
+          fi
+
+          case "$BRANCH:$author" in
+            dependabot/*:app/dependabot | claude/*:app/claude) ;;
+            *) echo "PR #$number by $author does not match its branch: skipped."; exit 0 ;;
+          esac
+
+          # Anything beyond the dependency manifests and the image recipe needs a human.
+          other=$(jq -r '.files[].path' <<<"$pr" \
+            | grep -vxE 'package\.json|package-lock\.json|Dockerfile|THIRD-PARTY-NOTICES\.md' || true)
+          if [ -n "$other" ]; then
+            echo "PR #$number touches files that need a review:"; echo "$other"
+            exit 0
+          fi
+
+          # Each finished workflow fires this job, so only the last one to finish merges.
+          # PR review cannot fire it: a running review is not waited for, a failed one blocks.
+          pending=$(gh api "repos/$GH_REPO/commits/$head_sha/check-runs" --paginate \
+            --jq '.check_runs[] | select(.name | test("Merge when green|Regenerate license notices") | not)
+              | select((.name | startswith("PR review")) and .status != "completed" | not)
+              | select(.status != "completed"
+                or (.conclusion | IN("success", "skipped", "neutral") | not)) | .name')
+          if [ -n "$pending" ]; then
+            echo "Checks not green yet:"; echo "$pending"
+            exit 0
+          fi
+
+          gh pr merge "$number" --squash --match-head-commit "$head_sha"

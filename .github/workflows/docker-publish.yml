@@ -5,11 +5,24 @@ name: Docker image
 # publishes `edge` so an image can be built from a branch without cutting a
 # release. GHCR is what the repository's Packages list shows: without it, the
 # image looks absent to anyone looking for it from GitHub.
+# A rebuild (weekly, when the image scan fails, or by hand) republishes the
+# highest version tag from its own code, so Alpine fixes reach `latest` without
+# a release.
 on:
   push:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild the highest version tag instead of publishing `edge`
+        type: boolean
+        default: false
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_run:
+    workflows: [Image scan]
+    types: [completed]
 
 permissions:
   contents: read
@@ -18,9 +31,17 @@ jobs:
   publish:
     name: Build and push
     runs-on: ubuntu-latest
-    # Gated environment: the job waits for a manual approval before anything is
-    # pushed publicly, and it is where the Docker Hub credentials live.
-    environment: dockerhub
+    # A scan run on a pull request that edits it does not count.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event != 'pull_request')
+    concurrency:
+      group: docker-publish
+      cancel-in-progress: false
+    # Gated environment: a release waits for a manual approval before anything
+    # is pushed publicly. A rebuild only republishes code that was already
+    # approved, so its environment has no reviewer.
+    environment: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.rebuild) && 'dockerhub-rebuild' || 'dockerhub' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -31,20 +52,35 @@ jobs:
       # Spelled out rather than built from github.repository, which keeps the
       # owner's capitals and GHCR only accepts lowercase names.
       GHCR_IMAGE: ${{ vars.GHCR_IMAGE || 'ghcr.io/whitemuush/gardik' }}
+      REBUILD: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.rebuild == true }}
     steps:
+      # The highest tag, not the latest GitHub release: a tag push is what
+      # publishes a version, and a tag can exist without a release page.
+      - name: Find the version to rebuild
+        id: release
+        if: env.REBUILD == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -61,7 +97,10 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.tag }},enable=${{ env.REBUILD == 'true' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.release.outputs.tag }},enable=${{ env.REBUILD == 'true' }}
+            type=raw,value=latest,enable=${{ env.REBUILD == 'true' }}
+            type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' && env.REBUILD != 'true' }}
 
       - name: Build the image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
