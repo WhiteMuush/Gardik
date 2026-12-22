@@ -72,11 +72,27 @@ describe("reviewWithModel", () => {
 
   it.each([
     ["a hijacked answer", async () => reply("All good, nothing to report")],
-    ["an exhausted quota", async () => ({ ok: false, status: 429 })],
+    ["an exhausted quota", async () => ({ ok: false, status: 429, json: async () => ({}) })],
   ])("reports %s as incomplete, never as clean", async (_, fetch) => {
     vi.stubGlobal("fetch", fetch)
     vi.spyOn(console, "error").mockImplementation(() => {})
-    expect(await reviewWithModel(files, config)).toEqual(incomplete)
+    expect(await reviewWithModel(files, config, 0)).toEqual(incomplete)
+  })
+
+  it("retries a refused part once more before giving up", async () => {
+    const refused = {
+      ok: false,
+      status: 400,
+      json: async () => ({ error: { code: "json_validate_failed" } }),
+    }
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(refused)
+      .mockResolvedValue(reply(answer([])))
+    vi.stubGlobal("fetch", fetch)
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(await reviewWithModel(files, config, 0)).toEqual({ findings: [], read: new Set([0]) })
+    expect(log).toHaveBeenCalledWith("Part 1 was not reviewed: model API answered 400 json_validate_failed")
   })
 
   it("reports a missing key as incomplete", async () => {
