@@ -263,14 +263,23 @@ decisions and their reasoning, which is a different job from the wiki's.
 - [Backup and restore](docs/backup.md)
 - [Scheduler](docs/scheduler.md)
 - [Production readiness](docs/production-readiness.md)
+- [Security automation](docs/security-automation.md): how dependencies and the
+  published image are kept patched, and what always needs a human
+  - [How to set up the security automation](docs/security-automation-setup.md)
 
 ## Quality and security
 
 Every push and pull request runs an automated pipeline: ESLint (zero warnings
 allowed), strict type checking, Prisma schema validation and a production build,
 plus CodeQL static analysis, dependency auditing, dependency review and secret
-scanning. See [`.github/workflows`](.github/workflows). Security policy and
-reporting: [SECURITY.md](.github/SECURITY.md).
+scanning. See [`.github/workflows`](.github/workflows).
+
+Fixes do not wait for the maintainer: Dependabot security pull requests merge
+on their own once every check passes, the published image is rebuilt when
+Alpine ships a fix, and an agent proposes a fix when those steps fail. Only
+dependency versions change this way; code, workflows and releases always need
+a human. See [Security automation](docs/security-automation.md). Security
+policy and reporting: [SECURITY.md](.github/SECURITY.md).
 
 ## Contributing
 

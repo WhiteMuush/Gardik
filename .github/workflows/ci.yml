@@ -5,6 +5,8 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  # Started by dependabot-notices.yml after it commits to a Dependabot branch.
+  workflow_dispatch:
 
 # Least privilege by default for every job in this workflow.
 permissions:

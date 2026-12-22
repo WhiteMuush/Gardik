@@ -1,0 +1,52 @@
+name: PR failure notice
+
+# Emails the maintainer, through a mention, when the checks of someone else's
+# pull request fail. GitHub only emails the person who started the run.
+on:
+  workflow_run:
+    workflows: [CI, Security, CodeQL, Compliance]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Mention the maintainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login != github.repository_owner
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: pr-failure-notice-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      # The event lists no pull request for a fork, so it is found by its head commit.
+      - name: Comment once per commit
+        run: |
+          number=$(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --paginate \
+            --jq ".[] | select(.head.sha == \"$HEAD_SHA\") | .number" | head -n 1)
+          if [ -z "$number" ]; then
+            echo "No open pull request at $HEAD_SHA: skipped."
+            exit 0
+          fi
+          marker="<!-- gardik-pr-failure $HEAD_SHA -->"
+          known=$(gh api "repos/$GH_REPO/issues/$number/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          if [ -n "$known" ]; then
+            echo "Already reported for this commit."
+            exit 0
+          fi
+          printf '%s\n@%s, the %s checks failed on this pull request: %s\n' \
+            "$marker" "$OWNER" "$WORKFLOW" "$RUN_URL" > "$RUNNER_TEMP/notice.md"
+          gh api "repos/$GH_REPO/issues/$number/comments" -F "body=@$RUNNER_TEMP/notice.md" --silent
