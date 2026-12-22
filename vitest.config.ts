@@ -8,7 +8,7 @@ export default defineConfig({
   // The PDF module is .tsx, so oxc compiles JSX despite the tsconfig `jsx: preserve`.
   oxc: { jsx: { runtime: "automatic" } },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
     exclude: ["**/node_modules/**", "src/**/*.itest.ts"],
     coverage: {
       provider: "v8",

@@ -20,6 +20,13 @@ does and why, see [About the security automation](security-automation.md).
    `Settings > Secrets and variables > Actions`, and in
    `Settings > Secrets and variables > Dependabot`. Runs that follow a
    Dependabot pull request only see Dependabot secrets.
+6. Create a free API key on <https://console.groq.com/keys> and add it as
+   `GROQ_API_KEY` in the same two secret stores. Without it, only the fixed
+   rules of the pull request review run, and it reports itself as incomplete.
+7. Once the workflow is on `main`, add a ruleset on `main` and `develop` that
+   requires one approval from a code owner and the `PR review (publish)` check.
+   Let the repository admin bypass it for pull requests only, since GitHub does
+   not let anyone approve their own.
 
 ## Check that it works
 
@@ -38,6 +45,7 @@ missing from one of the two secret stores of step 5.
 ## If you want to turn a layer off
 
 To stop the agent, disable the `Security agent` workflow in the Actions tab.
-To stop automatic merges, disable `Auto-merge`. To stop rebuilds, remove the
+To stop automatic merges, disable `Auto-merge`. To stop pull request reviews,
+disable `PR review`. To stop rebuilds, remove the
 `dockerhub-rebuild` environment: rebuild runs then fail at login and publish
 nothing.
