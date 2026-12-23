@@ -12,7 +12,7 @@ on:
 permissions: {}
 
 jobs:
-  notices:
+  dependabot-license-notices:
     name: Regenerate license notices
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -74,9 +74,9 @@ jobs:
             gh run watch "$id" --exit-status --interval 30 > /dev/null
           done
 
-  merge:
-    needs: notices
-    if: needs.notices.outputs.pushed == 'true'
+  auto-merge-dependabot:
+    needs: dependabot-license-notices
+    if: needs.dependabot-license-notices.outputs.pushed == 'true'
     permissions:
       contents: write
       pull-requests: write

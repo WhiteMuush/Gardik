@@ -28,8 +28,8 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Build and push
+  build-scan-and-publish-image:
+    name: Build, scan and publish the image
     runs-on: ubuntu-latest
     # A scan run on a pull request that edits it does not count.
     if: >-

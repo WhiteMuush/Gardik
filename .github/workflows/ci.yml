@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
+  quality-checks:
     name: Quality (npm run check)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -50,7 +50,7 @@ jobs:
       - name: Every quality gate
         run: npm run check
 
-  integration:
+  integration-tests:
     # Run the suite twice, against a UTC database and against one provisioned in
     # a regional timezone. Everything Prisma writes is UTC wall-clock digits, so
     # any raw SQL that compares such a column against now() silently changes
@@ -104,7 +104,7 @@ jobs:
       - name: Integration tests
         run: npm run test:integration
 
-  e2e:
+  build-and-e2e:
     name: Build and E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -169,11 +169,11 @@ jobs:
         run: npx playwright test
 
   # Required check of the protect-main-develop ruleset, it runs even when a gate fails because a skipped job counts as passed.
-  ci:
+  merge-gate:
     name: ci
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [quality, integration, e2e]
+    needs: [quality-checks, integration-tests, build-and-e2e]
     if: ${{ !cancelled() }}
     steps:
       - env:

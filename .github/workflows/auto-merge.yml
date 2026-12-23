@@ -20,7 +20,7 @@ on:
 permissions: {}
 
 jobs:
-  merge:
+  auto-merge-dependencies:
     name: Merge when green
     runs-on: ubuntu-latest
     timeout-minutes: 5

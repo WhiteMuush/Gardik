@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
+  ai-review:
     name: PR review (analyze)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -49,9 +49,9 @@ jobs:
           LLM_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node scripts/pr-review.mjs analyze
 
-  publish:
+  ai-review-report:
     name: PR review (publish)
-    needs: analyze
+    needs: ai-review
     # Also runs when the analysis crashed, so a failed review is reported instead of looking clean.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -77,5 +77,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          REPORT: ${{ needs.analyze.outputs.report }}
+          REPORT: ${{ needs.ai-review.outputs.report }}
         run: node scripts/pr-review.mjs publish

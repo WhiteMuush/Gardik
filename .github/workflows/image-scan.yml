@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  scan:
+  daily-image-scan:
     name: Scan the published image
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  analyze:
-    name: Analyze (javascript-typescript)
+  code-security-analysis:
+    name: Code security analysis (CodeQL)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

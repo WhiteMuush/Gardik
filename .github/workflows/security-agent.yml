@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 jobs:
-  fix:
+  security-fix-agent:
     name: Fix with Claude
     runs-on: ubuntu-latest
     timeout-minutes: 30
