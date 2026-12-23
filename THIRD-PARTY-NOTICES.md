@@ -2,8 +2,7 @@
 
 Gardik itself is licensed under the terms in `LICENSE`. This file lists
 the third-party packages it depends on at runtime and their licenses, so a
-redistribution under Section 3.d of that license carries the attribution
-those packages require.
+redistribution of Gardik carries the attribution those packages require.
 
 Generated from `package-lock.json`; do not edit by hand. Regenerate with
 `npm run licenses:write`. Build-time-only dependencies are excluded: they

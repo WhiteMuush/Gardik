@@ -97,6 +97,9 @@ COPY --from=builder --chown=node:node /app/.next/standalone/.next ./.next
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
+# Whoever redistributes the image must pass these on with it.
+COPY --from=builder /app/LICENSE /app/NOTICE /app/THIRD-PARTY-NOTICES.md ./
+
 # Migrations run at container start, so the runner needs the schema and the
 # migration history alongside the isolated CLI tree.
 COPY --from=builder /app/prisma ./prisma

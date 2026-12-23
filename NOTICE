@@ -1,0 +1,41 @@
+Gardik
+Copyright (C) 2026 Melvin PETIT (WhiteMuush)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3, as published by
+the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details.
+
+The full license text is in the LICENSE file, or at
+<https://www.gnu.org/licenses/>.
+
+
+Additional terms under section 7 of the GNU AGPL version 3
+
+1. Attribution (section 7.b). Modified versions must keep the copyright and
+   license notice that Gardik shows on its sign-in page and its settings page.
+   They may add their own notice next to it, and must point the source code link
+   to the source of the version actually running.
+
+2. Origin (section 7.c). Modified versions must be marked as changed, and must
+   not be presented as the original Gardik.
+
+3. Name (section 7.e). This license grants no right to use the "Gardik" name or
+   logo as the name of a modified version or of a service built on it. Saying
+   truthfully that a work is based on Gardik is allowed.
+
+
+Earlier versions
+
+Versions published before this file was added keep the license they were
+released with, available in the git history at their tag.
+
+
+Commercial license
+
+For uses that the GNU AGPL does not allow, a separate commercial license can be
+requested from the copyright holder: <https://github.com/WhiteMuush>.

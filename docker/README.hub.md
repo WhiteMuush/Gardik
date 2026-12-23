@@ -205,4 +205,7 @@ a role limited to data access and `RUN_MIGRATIONS=false`.
 
 ## License
 
-See the LICENSE file in the source repository.
+Open source under the GNU Affero General Public License, version 3. See
+[LICENSE](https://github.com/WhiteMuush/Gardik/blob/main/LICENSE) and
+[NOTICE](https://github.com/WhiteMuush/Gardik/blob/main/NOTICE). Images published
+before the change of license keep the license they were released with.
