@@ -48,6 +48,9 @@ jobs:
 
       # Same command as the pre-push hook, so local and CI cannot drift.
       - name: Every quality gate
+        env:
+          # The branch checks cover what the pull request adds to its own base, develop into main included.
+          CHECK_BASE_BRANCH: ${{ github.base_ref }}
         run: npm run check
 
   integration-tests:

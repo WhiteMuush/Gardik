@@ -64,6 +64,13 @@ jobs:
         with:
           fetch-depth: 0 # full history so the scan covers every commit
 
+      # Pushes and pull requests get this scan from the Quality job; the daily run has no other one.
+      - name: Gitleaks
+        if: github.event_name == 'schedule'
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: TruffleHog
         uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:

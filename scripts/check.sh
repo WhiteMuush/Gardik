@@ -18,7 +18,8 @@ dockerfiles() { need trivy && trivy config --quiet --severity HIGH,CRITICAL --ex
 
 # Re-runs the commit content checks on the whole branch, so a commit made with --no-verify is still caught.
 branch_content() {
-  base="$(git merge-base origin/develop HEAD 2>/dev/null)" || { echo "origin/develop not found, run git fetch"; return 1; }
+  target="origin/${CHECK_BASE_BRANCH:-develop}"
+  base="$(git merge-base "$target" HEAD 2>/dev/null)" || { echo "$target not found, run git fetch"; return 1; }
   added="$(mktemp)"
   sh .githooks/lib/added-lines.sh range "$base" > "$added"
   git diff --name-only -z --diff-filter=ACMR "$base..HEAD" \
