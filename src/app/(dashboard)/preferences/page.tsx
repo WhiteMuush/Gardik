@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { loadPreferences } from "@/lib/preferences/load"
 import { permissionsForRole } from "@/lib/rbac/session-permissions"
 import { visiblePages } from "@/lib/rbac/page-permissions"
+import { SourceNotice } from "@/components/layout/SourceNotice"
 import { PreferencesForm } from "@/components/preferences/PreferencesForm"
 
 const sections: Record<string, string> = {
@@ -34,6 +35,10 @@ export default async function PreferencesPage() {
         </div>
 
         <PreferencesForm initial={await loadPreferences(prisma, session!.user.id)} homePages={homePages} />
+
+        <div className="mt-8">
+          <SourceNotice />
+        </div>
       </div>
     </div>
   )

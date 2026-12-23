@@ -36,6 +36,14 @@ original name, not a different project. See [docs/naming.md](../docs/naming.md).
 - Keep the PR description clear and concise
 - Reference any related issue with `Closes #issue-number`
 
+## License of contributions
+
+Gardik is published under the [GNU AGPL version 3](../LICENSE). Every pull
+request needs the [Contributor License Agreement](CLA.md) to be accepted, by
+ticking its box in the pull request description. You keep the copyright on your
+work; the agreement lets the project also offer a commercial license. A pull
+request without it cannot be merged.
+
 ## Code of conduct
 
 Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before contributing.

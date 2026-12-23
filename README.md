@@ -18,6 +18,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%207-4169e1?logo=postgresql&logoColor=white)
 ![Self-hosted](https://img.shields.io/badge/deployment-self--hosted-2ea44f)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![Docker Hub](https://img.shields.io/docker/v/whitemuush/gardik?logo=docker&logoColor=white&label=Docker%20Hub&sort=semver)](https://hub.docker.com/r/whitemuush/gardik)
 
 [Live demo](https://gardik.melvinpetit.com) (read only, no signup) - [Docker image](https://hub.docker.com/r/whitemuush/gardik)
@@ -289,11 +290,17 @@ Contributions are welcome.
 
 Before every push, the hook runs `npm run check`: every quality gate (lint, format, types, unit tests with a coverage floor, dead code, licenses, audit, secret and script scanners), the same command CI runs. Run it yourself any time, or `make check` to add the integration tests and the schema drift check against the local database, then the production build.
 
-Please also read [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md).
+Please also read [CONTRIBUTING.md](.github/CONTRIBUTING.md), the [Contributor License Agreement](.github/CLA.md) and [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md).
 
 ## License
 
-Source-available, not open source. You may read, run, modify, fork and
-redistribute Gardik, including commercially, but you may not resell the
-software itself as a standalone product. See [LICENSE](LICENSE) for the exact
-terms.
+Gardik is open source under the
+[GNU Affero General Public License, version 3](LICENSE). You may run, study,
+modify and share it, including commercially. If you distribute a modified
+version, or let users reach one over a network, you must give them its source
+code under the same license.
+
+[NOTICE](NOTICE) adds three terms: keep the attribution, mark modified versions
+as changed, and do not name them Gardik. For uses the AGPL does not allow,
+a commercial license can be requested from the
+[copyright holder](https://github.com/WhiteMuush).

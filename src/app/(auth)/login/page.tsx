@@ -1,6 +1,7 @@
 "use client"
 
 import { use } from "react"
+import { SourceNotice } from "@/components/layout/SourceNotice"
 import { EnteringWorkspace } from "./EnteringWorkspace"
 import { CodeForm, EmailCodeRequest, EmailStep, PasswordStep } from "./login-forms"
 import { useLoginFlow } from "./useLoginFlow"
@@ -78,6 +79,8 @@ export default function LoginPage({
             onBack={flow.backToEmail}
           />
         )}
+
+        <SourceNotice />
       </div>
     </div>
   )

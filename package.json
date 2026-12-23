@@ -10,7 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/WhiteMuush/Gardik.git"
   },
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "AGPL-3.0-only",
   "author": "Melvin PETIT (WhiteMuush)",
   "type": "module",
   "engines": {
