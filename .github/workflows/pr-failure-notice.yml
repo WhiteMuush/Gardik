@@ -10,8 +10,8 @@ on:
 permissions: {}
 
 jobs:
-  notify:
-    name: Mention the maintainer
+  failure-email:
+    name: Email the maintainer about a failure
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: >-

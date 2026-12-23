@@ -1,5 +1,8 @@
 name: Security
 
+# What `npm run check` cannot see: verified live secrets, the dependency diff and new advisories.
+# Licenses and the Gitleaks scan of the whole history run in the Quality job of ci.yml.
+
 on:
   push:
     branches: [main, develop]
@@ -14,8 +17,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run, never the daily or main ones.
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  audit:
+  dependency-audit:
     name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,25 +55,7 @@ jobs:
         if: github.event_name == 'schedule'
         run: npm audit --audit-level=moderate
 
-  licenses:
-    name: License gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      # Reads package-lock.json only, so no install step is needed. Fails on a
-      # runtime license nobody has reviewed, and on notices that no longer match
-      # the dependency tree.
-      - name: Check licenses and notices
-        run: npm run licenses
-
-  secrets:
+  secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -74,7 +64,9 @@ jobs:
         with:
           fetch-depth: 0 # full history so the scan covers every commit
 
+      # Pushes and pull requests get this scan from the Quality job; the daily run has no other one.
       - name: Gitleaks
+        if: github.event_name == 'schedule'
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

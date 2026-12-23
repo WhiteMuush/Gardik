@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prune:
+  ci-cache-cleanup:
     name: Prune stale caches
     runs-on: ubuntu-latest
     timeout-minutes: 5

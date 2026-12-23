@@ -9,11 +9,12 @@ on:
   workflow_run:
     workflows: [Security, Docker image, CI, Dependabot notices]
     types: [completed]
+    branches: [main, "dependabot/npm_and_yarn/**"]
 
 permissions: {}
 
 jobs:
-  fix:
+  security-fix-agent:
     name: Fix with Claude
     runs-on: ubuntu-latest
     timeout-minutes: 30
