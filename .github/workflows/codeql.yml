@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run, never the daily or main ones.
+concurrency:
+  group: codeql-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: Analyze (javascript-typescript)

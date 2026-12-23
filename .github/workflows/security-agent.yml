@@ -9,6 +9,7 @@ on:
   workflow_run:
     workflows: [Security, Docker image, CI, Dependabot notices]
     types: [completed]
+    branches: [main, "dependabot/npm_and_yarn/**"]
 
 permissions: {}
 

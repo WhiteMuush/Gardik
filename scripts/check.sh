@@ -5,8 +5,6 @@ set -u
 # prisma.config.ts refuses to load without a URL; validate never connects.
 export DATABASE_URL="${DATABASE_URL:-postgresql://ci:ci@localhost:5432/ci}"
 
-failed=""
-
 # A missing scanner fails its gate, since a gate that skips itself would only look green.
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$1 is not installed, see the Development page of the wiki"; return 1; }
@@ -30,31 +28,63 @@ branch_content() {
   return $status
 }
 
+logs="$(mktemp -d)"
+trap 'rm -rf "$logs"' EXIT
+# Background lanes ignore Ctrl+C, so the interruption is passed on to the whole process group.
+trap 'trap "" TERM; kill 0; exit 130' INT
+
+# Prints one line per passed gate and the whole output of a failed one, so parallel gates never mix their logs.
 gate() {
   name="$1"; shift
-  echo ""
-  echo "[check] $name"
-  "$@" || failed="$failed\n  - $name"
+  log="$(mktemp "$logs/gate.XXXXXX")"
+  start="$(date +%s)"
+  if "$@" > "$log" 2>&1; then
+    echo "[check] ok      $name ($(($(date +%s) - start))s)"
+  else
+    { echo "[check] FAILED  $name"; sed 's/^/    /' "$log"; } > "$log.report"
+    cat "$log.report"
+    echo "$name" >> "$logs/failed"
+  fi
 }
 
-gate "lint (zero warnings, files of 200 lines max)" npm run --silent lint -- --max-warnings 0
-gate "format (Prettier)" npx prettier --check --log-level warn .
-gate "types" npx tsc --noEmit
-gate "Prisma schema" npx prisma validate
-gate "unit tests and coverage floor" npx vitest run --coverage
-gate "dead code and dependencies (knip)" npx knip --no-progress
-gate "versions consistency" node scripts/check-consistency.mjs
-gate "licenses" node scripts/check-licenses.mjs
-gate "npm audit (production, high and critical)" npm audit --audit-level=high --omit=dev
-gate "ASCII only (whole tree)" sh .githooks/lib/check-ascii-tree.sh
-gate "secrets in the git history (gitleaks)" secrets_in_history
-gate "shell scripts (shellcheck)" shell_scripts
-gate "Dockerfiles (Trivy config, HIGH and CRITICAL)" dockerfiles
-gate "commit content of the branch" branch_content
+# Three lanes of about the same length: ESLint alone, what else reads the types, then the tests and the scanners.
+lint_lane() {
+  gate "lint (zero warnings, files of 200 lines max)" npm run --silent lint -- --max-warnings 0
+}
+
+static_lane() {
+  gate "types" npx tsc --noEmit
+  gate "format (Prettier)" npx prettier --check --log-level warn .
+  gate "Prisma schema" npx prisma validate
+  gate "Dockerfiles (Trivy config, HIGH and CRITICAL)" dockerfiles
+}
+
+test_lane() {
+  gate "unit tests and coverage floor" npx vitest run --coverage
+  gate "dead code and dependencies (knip)" npx knip --no-progress
+  gate "versions consistency" node scripts/check-consistency.mjs
+  gate "licenses" node scripts/check-licenses.mjs
+  gate "npm audit (production, high and critical)" npm audit --audit-level=high --omit=dev
+  gate "ASCII only (whole tree)" sh .githooks/lib/check-ascii-tree.sh
+  gate "secrets in the git history (gitleaks)" secrets_in_history
+  gate "shell scripts (shellcheck)" shell_scripts
+  gate "commit content of the branch" branch_content
+}
+
+# A lane that dies halfway leaves no line here, so its missing gates cannot read as passed.
+lane() { "$1"; echo "$1" >> "$logs/finished"; }
+
+lane lint_lane &
+lane static_lane &
+lane test_lane &
+wait
+
+[ "$(grep -c . "$logs/finished" 2>/dev/null)" = 3 ] || echo "a lane stopped before its last gate" >> "$logs/failed"
 
 echo ""
-if [ -n "$failed" ]; then
-  printf "[check] FAILED:%b\n" "$failed"
+if [ -s "$logs/failed" ]; then
+  echo "[check] FAILED:"
+  sed 's/^/  - /' "$logs/failed"
   exit 1
 fi
 echo "[check] all gates passed"

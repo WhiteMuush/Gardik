@@ -31,14 +31,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
+      - uses: ./.github/actions/setup
 
       - name: Install gitleaks
         env:
@@ -56,46 +49,6 @@ jobs:
       # Same command as the pre-push hook, so local and CI cannot drift.
       - name: Every quality gate
         run: npm run check
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # Placeholders: the build must never depend on real secrets.
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-      DIRECTORY_ENCRYPTION_KEY: ci-placeholder-encryption-key-32-chars-minimum
-      BETTER_AUTH_SECRET: ci-placeholder-auth-secret
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Restore the Next.js build cache
-        id: next-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .next/cache
-          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts', 'tsconfig.json') }}
-          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
-
-      - name: Build
-        run: npm run build
-
-      # Only pushes to develop and main store an entry (about 160 MB), pull requests read it from their base branch.
-      - name: Save the Next.js build cache
-        if: github.event_name == 'push' && steps.next-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .next/cache
-          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
   integration:
     # Run the suite twice, against a UTC database and against one provisioned in
@@ -129,7 +82,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/gardik
-      # Placeholders, same shape as the build and e2e jobs. The integration
+      # Placeholders, same shape as the e2e job. The integration
       # suite writes SsoProvider rows, and the Prisma extension that seals
       # oidcConfig refuses to run without a key, so the suite cannot start
       # without one. Never a real secret: it only ever encrypts throwaway rows
@@ -140,14 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
+      - uses: ./.github/actions/setup
 
       - name: Apply migrations
         run: npx prisma migrate deploy
@@ -159,7 +105,7 @@ jobs:
         run: npm run test:integration
 
   e2e:
-    name: E2E smoke
+    name: Build and E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -190,37 +136,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-          cache: npm
+      - uses: ./.github/actions/setup
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Apply migrations
-        run: npx prisma migrate deploy
-
-      - name: Seed admin account
-        run: npx tsx prisma/seed.ts
-
-      - name: Seed e2e fixtures
-        run: npx tsx e2e/seed.ts
-
-      # Read only: the build job stores the entry for both.
+      # Only pushes to develop and main store an entry (about 160 MB), pull requests read it from their base branch.
       - name: Restore the Next.js build cache
+        id: next-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts', 'tsconfig.json') }}
           restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - name: Build
-        run: npm run build
+      # The database and the browser get ready while Next.js builds, since none of the three needs the others.
+      - name: Build, prepare the database and the browser
+        run: |
+          (npx prisma migrate deploy && npx tsx prisma/seed.ts && npx tsx e2e/seed.ts) > "$RUNNER_TEMP/database.log" 2>&1 &
+          database=$!
+          npx playwright install --only-shell chromium > "$RUNNER_TEMP/browser.log" 2>&1 &
+          browser=$!
+          npm run build
+          wait "$database" || { cat "$RUNNER_TEMP/database.log"; echo "::error::database setup failed"; exit 1; }
+          wait "$browser" || { cat "$RUNNER_TEMP/browser.log"; echo "::error::browser install failed"; exit 1; }
 
-      - name: Install chromium
-        run: npx playwright install --with-deps chromium
+      - name: Save the Next.js build cache
+        if: github.event_name == 'push' && steps.next-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
       - name: Smoke test
         run: npx playwright test
@@ -230,7 +173,7 @@ jobs:
     name: ci
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [quality, build, integration, e2e]
+    needs: [quality, integration, e2e]
     if: ${{ !cancelled() }}
     steps:
       - env:
@@ -242,4 +185,4 @@ jobs:
               exit 1
             fi
           done
-          echo "Quality, build, integration and e2e gates passed."
+          echo "Quality, integration, build and e2e gates passed."

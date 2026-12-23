@@ -8,6 +8,7 @@ on:
   workflow_run:
     workflows: [CI, Security]
     types: [completed]
+    branches: ["dependabot/npm_and_yarn/**", "claude/security-*"]
   # Runs started with the workflow token fire no workflow_run event, so
   # dependabot-notices.yml calls this itself once its dispatched checks pass.
   workflow_call:

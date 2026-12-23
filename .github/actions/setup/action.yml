@@ -1,0 +1,13 @@
+name: Setup
+description: Installs the Node.js version of .nvmrc and the locked dependencies.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - shell: bash
+      run: npm ci
