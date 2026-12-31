@@ -101,7 +101,7 @@
     "valibot": "^1.4.2",
     "find-my-way": "^9.7.0",
     "fast-uri": "^3.1.9",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "nanoid": "^3.3.18",
     "mysql2": "^3.25.0",
     "browserslist": "^4.28.8",
