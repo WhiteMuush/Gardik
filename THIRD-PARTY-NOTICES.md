@@ -8,7 +8,7 @@ Generated from `package-lock.json`; do not edit by hand. Regenerate with
 `npm run licenses:write`. Build-time-only dependencies are excluded: they
 are not part of anything that ships.
 
-Runtime packages: 538.
+Runtime packages: 530.
 
 ## Obligations worth knowing
 
@@ -22,7 +22,7 @@ Runtime packages: 538.
 
 ## Packages by license
 
-### MIT (391)
+### MIT (383)
 
 - @authenio/xml-encryption@6.0.2
 - @babel/helper-string-parser@7.29.7
@@ -33,17 +33,16 @@ Runtime packages: 538.
 - @base-ui/react@1.9.0
 - @base-ui/utils@0.5.0
 - @bcoe/v8-coverage@1.0.2
-- @better-auth/core@1.7.27
-- @better-auth/core@1.7.29
-- @better-auth/drizzle-adapter@1.7.27
-- @better-auth/kysely-adapter@1.7.27
-- @better-auth/memory-adapter@1.7.27
-- @better-auth/mongo-adapter@1.7.27
-- @better-auth/passkey@1.7.27
-- @better-auth/prisma-adapter@1.7.27
-- @better-auth/sso@1.7.27
-- @better-auth/telemetry@1.7.27
-- @better-auth/utils@0.5.1
+- @better-auth/core@1.7.32
+- @better-auth/drizzle-adapter@1.7.32
+- @better-auth/kysely-adapter@1.7.32
+- @better-auth/memory-adapter@1.7.32
+- @better-auth/mongo-adapter@1.7.32
+- @better-auth/passkey@1.7.32
+- @better-auth/prisma-adapter@1.7.32
+- @better-auth/sso@1.7.32
+- @better-auth/telemetry@1.7.32
+- @better-auth/utils@0.5.3
 - @better-fetch/fetch@1.3.3
 - @emnapi/runtime@1.11.3
 - @esbuild/aix-ppc64@0.28.1
@@ -91,11 +90,8 @@ Runtime packages: 538.
 - @next/swc-linux-x64-musl@16.4.6
 - @next/swc-win32-arm64-msvc@16.4.6
 - @next/swc-win32-x64-msvc@16.4.6
-- @noble/ciphers@1.3.0
-- @noble/ciphers@2.2.0
-- @noble/hashes@1.8.0
-- @noble/hashes@2.3.0
-- @noble/hashes@2.4.0
+- @noble/ciphers@2.5.0
+- @noble/hashes@2.5.1
 - @nodable/entities@3.1.0
 - @oxc-project/types@0.160.0
 - @peculiar/asn1-android@2.11.1
@@ -120,19 +116,19 @@ Runtime packages: 538.
 - @radix-ui/react-use-effect-event@0.0.2
 - @radix-ui/react-use-layout-effect@1.1.1
 - @react-pdf/fns@3.1.3
-- @react-pdf/font@4.1.2
-- @react-pdf/hyphenate@0.1.0
-- @react-pdf/image@3.1.2
-- @react-pdf/layout@5.2.0
-- @react-pdf/paginate@1.0.1
+- @react-pdf/font@4.2.0
+- @react-pdf/hyphenate@0.1.1
+- @react-pdf/image@3.1.3
+- @react-pdf/layout@5.2.2
+- @react-pdf/paginate@1.0.2
 - @react-pdf/primitives@4.4.0
 - @react-pdf/reconciler@2.0.0
-- @react-pdf/render@4.7.0
-- @react-pdf/renderer@4.9.0
-- @react-pdf/stylesheet@6.3.2
+- @react-pdf/render@4.7.2
+- @react-pdf/renderer@4.9.2
+- @react-pdf/stylesheet@6.3.4
 - @react-pdf/svg@1.1.1
-- @react-pdf/textkit@7.0.1
-- @react-pdf/types@2.14.0
+- @react-pdf/textkit@7.1.0
+- @react-pdf/types@2.15.0
 - @reduxjs/toolkit@2.12.0
 - @rolldown/binding-android-arm-eabi@1.3.4
 - @rolldown/binding-android-arm64@1.3.4
@@ -155,10 +151,10 @@ Runtime packages: 538.
 - @simplewebauthn/server@13.3.3
 - @standard-schema/spec@1.1.0
 - @standard-schema/utils@0.3.0
-- @tanstack/react-store@0.11.2
-- @tanstack/react-table@9.3.1
-- @tanstack/store@0.11.2
-- @tanstack/table-core@9.3.1
+- @tanstack/react-store@0.11.4
+- @tanstack/react-table@9.3.7
+- @tanstack/store@0.11.3
+- @tanstack/table-core@9.3.7
 - @types/chai@5.2.3
 - @types/d3-array@3.0.3
 - @types/d3-array@3.2.2
@@ -181,12 +177,13 @@ Runtime packages: 538.
 - @types/d3-timer@3.0.2
 - @types/deep-eql@4.0.2
 - @types/estree@1.0.9
+- @types/fontkit@2.0.9
 - @types/geojson@7946.0.16
 - @types/lodash@4.17.25
-- @types/node@26.6.11
+- @types/node@26.6.12
 - @types/pg@8.23.1
 - @types/react-dom@19.3.0
-- @types/react@19.3.0
+- @types/react@19.3.4
 - @types/use-sync-external-store@0.0.6
 - @visx/curve@4.0.1-alpha.0
 - @visx/event@4.0.1-alpha.0
@@ -212,21 +209,18 @@ Runtime packages: 538.
 - assertion-error@2.0.1
 - ast-v8-to-istanbul@1.0.8
 - aws-ssl-profiles@1.1.2
-- base64-js@0.0.8
-- base64-js@1.5.1
-- better-auth@1.7.27
+- better-auth@1.7.32
 - better-call@1.4.6
 - better-result@2.10.0
-- bidi-js@1.0.3
+- bidi-js@1.1.0
 - bowser@2.15.1
-- brotli@1.3.3
+- brotli@2.2.0
 - c12@3.3.4
 - camelcase@5.3.1
 - chai@6.3.0
 - chokidar@5.0.0
 - classnames@2.5.1
 - client-only@0.0.1
-- clone@2.1.2
 - clsx@2.1.1
 - color-convert@2.0.1
 - color-name@1.1.4
@@ -240,7 +234,7 @@ Runtime packages: 538.
 - decimal.js-light@2.5.1
 - defu@6.1.7
 - destr@2.0.5
-- dfa@1.2.0
+- dfa@2.0.0
 - dijkstrajs@1.0.3
 - effect@3.22.5
 - emoji-regex-xs@1.0.0
@@ -263,10 +257,10 @@ Runtime packages: 538.
 - fast-xml-builder@1.3.2
 - fast-xml-parser@5.12.1
 - fdir@6.5.0
-- fflate@0.8.3
+- fflate@0.8.4
 - find-my-way@9.9.0
 - find-up@4.1.0
-- fontkit@2.0.4
+- fontkit@3.1.1
 - fsevents@2.3.3
 - generate-function@2.3.1
 - get-port-please@3.2.0
@@ -280,7 +274,7 @@ Runtime packages: 538.
 - is-property@1.0.2
 - is-unsafe@2.0.3
 - is-url@1.2.4
-- jay-peg@1.1.1
+- jay-peg@1.1.2
 - jiti@1.21.7
 - jiti@2.7.0
 - jose@6.2.19
@@ -288,8 +282,8 @@ Runtime packages: 538.
 - js-tokens@4.0.0
 - json-schema-traverse@1.0.0
 - kysely@0.29.7
-- ldapts@9.3.6
-- linebreak@1.1.0
+- ldapts@9.3.11
+- linebreak@2.2.0
 - locate-path@5.0.0
 - lodash@4.18.1
 - loose-envify@1.4.0
@@ -309,13 +303,12 @@ Runtime packages: 538.
 - p-limit@2.3.0
 - p-locate@4.1.0
 - p-try@2.2.0
-- pako@0.2.9
 - parse-svg-path@0.1.2
 - path-exists@4.0.0
 - path-expression-matcher@1.6.2
 - path-key@3.1.1
 - pathe@2.0.3
-- pdfkit@0.20.1
+- pdfkit@0.21.0
 - perfect-debounce@2.1.0
 - pg-cloudflare@1.4.1
 - pg-connection-string@2.14.1
@@ -327,7 +320,7 @@ Runtime packages: 538.
 - picomatch@4.0.4
 - picomatch@4.0.7
 - pkg-types@2.4.0
-- png-js@2.0.0
+- png-js@3.2.0
 - pngjs@5.0.0
 - postcss-value-parser@4.2.0
 - postcss@8.5.23
@@ -383,8 +376,7 @@ Runtime packages: 538.
 - strip-ansi@6.0.1
 - strnum@2.5.1
 - styled-jsx@5.1.6
-- tailwind-merge@3.7.2
-- tiny-inflate@1.0.3
+- tailwind-merge@3.7.3
 - tiny-invariant@1.3.3
 - tinybench@6.2.5
 - tinyexec@1.3.1
@@ -392,12 +384,12 @@ Runtime packages: 538.
 - tinyrainbow@3.2.0
 - tldts-core@7.4.20
 - tldts@7.4.19
-- tsx@4.23.15
+- tsx@4.23.16
 - tsyringe@4.10.0
 - tw-animate-css@1.4.0
 - undici-types@8.9.0
-- unicode-properties@1.4.1
-- unicode-trie@2.0.0
+- unicode-properties@2.0.2
+- unicode-trie@3.0.0
 - use-sync-external-store@1.7.0
 - valibot@1.4.2
 - vite@8.4.0
