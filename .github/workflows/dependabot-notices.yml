@@ -7,7 +7,7 @@ name: Dependabot notices
 # itself, waits for them, and hands the merge to auto-merge.yml.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions: {}
 
