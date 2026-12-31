@@ -28,7 +28,9 @@ jobs:
         github.event.workflow_run.event == 'pull_request' &&
         !contains(github.event.workflow_run.head_commit.author.name, 'claude') &&
         (startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-patch-') ||
-         startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-security-'))))
+         startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/develop/npm-patch-') ||
+         startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/npm-security-') ||
+         startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/develop/npm-security-'))))
     concurrency:
       group: security-agent
       cancel-in-progress: false
@@ -97,7 +99,13 @@ jobs:
                license notices match the new tree. CI verifies the change after the push.
             4. If the run is on a pull request, commit to its current branch and push.
                Otherwise create a branch named claude/security-${{ github.event.workflow_run.id }}
-               from main, commit, push, and open a pull request to main with `gh pr create`.
+               from main, commit, push, and open a pull request to main with `gh pr create --base main`.
+               Then bring the same fix to develop: create claude/security-${{ github.event.workflow_run.id }}-develop
+               from origin/develop, cherry-pick the commit (on conflict, redo step 3 there), push,
+               and open a second pull request with `gh pr create --base develop`.
+               Skip develop if it no longer has the vulnerable version.
+               Each description starts with a plain-language summary: the problem, what changes,
+               the risk, whether it is safe to merge, and a link to the other pull request.
             5. Commits and the pull request title follow Conventional Commits, 50 characters or fewer,
                for example `fix(deps): override effect to 3.22.1`. ASCII only, no attribution lines.
             6. If the failure is not a vulnerability (an outage, a credential, a flaky test), or only
