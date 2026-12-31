@@ -14,7 +14,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Satoshi", "sans-serif"],
+        sans: ["Figtree", "sans-serif"],
       },
       colors: {
         background: "oklch(var(--background) / <alpha-value>)",
