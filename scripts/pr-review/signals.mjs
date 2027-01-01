@@ -1,5 +1,7 @@
 // Zero-width, bidirectional control and tag characters; emoji joiners are left out on purpose.
 const HIDDEN = /[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/u
+// Dependabot breaks the mentions it quotes with a zero-width space.
+const DEFUSED_MENTION = /@\u200B/g
 const SENSITIVE =
   /^(\.github|\.githooks|scripts|docker|prisma)\/|^src\/(proxy\.ts|lib\/(auth|sso|rbac)\/)|(^|\/)(Dockerfile|Makefile|\.npmrc|package\.json|[^/]*compose[^/]*\.ya?ml|[^/]*\.config\.[cm]?[jt]s)$/
 const TRUSTED = new Set(["OWNER", "MEMBER", "COLLABORATOR"])
@@ -25,7 +27,9 @@ export function fileSignals(pr, files) {
   const findings = []
   const add = (rule, path = null, line = null) => findings.push({ rule, path, line })
 
-  if (HIDDEN.test(`${pr.title}\n${pr.body ?? ""}`)) add("hidden-characters")
+  const body = pr.body ?? ""
+  const readBody = pr.user.login === "dependabot[bot]" ? body.replace(DEFUSED_MENTION, "@") : body
+  if (HIDDEN.test(`${pr.title}\n${readBody}`)) add("hidden-characters")
   if (files.length < pr.changed_files) add("incomplete")
   for (const { filename, previous_filename: previous = "", patch, status, changes } of files) {
     if (HIDDEN.test(filename)) add("hidden-characters", filename)

@@ -35,6 +35,14 @@ describe("fileSignals", () => {
     expect(rules(fileSignals(pr({ body: "fine\u2066" }), [file()]))).toEqual(["hidden-characters"])
   })
 
+  it("ignores only the spaces Dependabot puts after a mention", () => {
+    const bot = { user: { login: "dependabot[bot]" } }
+    const read = (over) => rules(fileSignals(pr(over), [file()]))
+    expect(read({ ...bot, body: "by @\u200Bsomeone" })).toEqual([])
+    expect(read({ ...bot, body: "fine\u200B" })).toEqual(["hidden-characters"])
+    expect(read({ body: "by @\u200Bsomeone" })).toEqual(["hidden-characters"])
+  })
+
   it("flags sensitive files from outsiders only", () => {
     const files = [file({ filename: ".github/workflows/ci.yml" })]
     expect(rules(fileSignals(pr(), files))).toEqual(["sensitive-path"])
